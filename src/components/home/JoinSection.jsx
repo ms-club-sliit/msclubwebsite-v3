@@ -212,6 +212,7 @@ const JoinSection = () => {
                 Join the Club
               </button> */}
 
+              {/* Remove the below Link when join-us page is fixed */}
               <Link
                 href="https://forms.cloud.microsoft/r/8hQ5ej4DuB"
                 target="_blank"
