@@ -1,7 +1,11 @@
 "use client";
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { workshopData } from "@/data/eventData";
+import {
+  workshopData,
+  sortEventsNewestFirst,
+  CURRENT_BOARD_YEAR,
+} from "@/data/eventData";
 import EventCard from "./EventCard";
 import BackgroundContainer from "@/components/common/BackgroundContainer";
 import { Sparkles, History } from "lucide-react";
@@ -10,11 +14,12 @@ const EventSection = () => {
   const [activeTab, setActiveTab] = useState("current"); // 'current' or 'past'
   const [direction, setDirection] = useState(0);
 
-  const currentEvents = workshopData.filter(
-    (event) => event.boardYear === "24/25",
+  const sortedEvents = sortEventsNewestFirst(workshopData);
+  const currentEvents = sortedEvents.filter(
+    (event) => event.boardYear === CURRENT_BOARD_YEAR,
   );
-  const pastEvents = workshopData.filter(
-    (event) => event.boardYear !== "24/25",
+  const pastEvents = sortedEvents.filter(
+    (event) => event.boardYear !== CURRENT_BOARD_YEAR,
   );
 
   const swipeConfidenceThreshold = 10000;
@@ -89,7 +94,7 @@ const EventSection = () => {
 
         <p className="text-slate-500 dark:text-gray-400 text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] text-center px-4">
           {activeTab === "current"
-            ? "Exploring current milestones by Board 24/25"
+            ? `Exploring current milestones by Board ${CURRENT_BOARD_YEAR}`
             : "Browsing through our rich history of events"}
         </p>
         <div className="mt-4 flex gap-1 sm:hidden">
@@ -129,11 +134,13 @@ const EventSection = () => {
                   <EventCard
                     key={event.id}
                     imageSrc={event.imageSrc}
-                    altText={event.title}
+                    altText={event.altText || event.title}
                     title={event.title}
                     description={event.description}
                     badgeText={event.badgeText}
                     boardYear={event.boardYear}
+                    date={event.date}
+                    imagePosition={event.imagePosition}
                   />
                 ),
               )}
