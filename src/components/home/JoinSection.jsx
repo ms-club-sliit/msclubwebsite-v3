@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { CheckIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 const JoinSection = () => {
   const router = useRouter();
@@ -173,14 +174,30 @@ const JoinSection = () => {
                   <option value="" className="text-gray-400">
                     Select Year
                   </option>
-                  <option value="1st Year - Semester 1">1st Year - Semester 1</option>
-                  <option value="1st Year - Semester 2">1st Year - Semester 2</option>
-                  <option value="2nd Year - Semester 1">2nd Year - Semester 1</option>
-                  <option value="2nd Year - Semester 2">2nd Year - Semester 2</option>
-                  <option value="3rd Year - Semester 1">3rd Year - Semester 1</option>
-                  <option value="3rd Year - Semester 2">3rd Year - Semester 2</option>
-                  <option value="4th Year - Semester 1">4th Year - Semester 1</option>
-                  <option value="4th Year - Semester 2">4th Year - Semester 2</option>
+                  <option value="1st Year - Semester 1">
+                    1st Year - Semester 1
+                  </option>
+                  <option value="1st Year - Semester 2">
+                    1st Year - Semester 2
+                  </option>
+                  <option value="2nd Year - Semester 1">
+                    2nd Year - Semester 1
+                  </option>
+                  <option value="2nd Year - Semester 2">
+                    2nd Year - Semester 2
+                  </option>
+                  <option value="3rd Year - Semester 1">
+                    3rd Year - Semester 1
+                  </option>
+                  <option value="3rd Year - Semester 2">
+                    3rd Year - Semester 2
+                  </option>
+                  <option value="4th Year - Semester 1">
+                    4th Year - Semester 1
+                  </option>
+                  <option value="4th Year - Semester 2">
+                    4th Year - Semester 2
+                  </option>
                 </select>
                 {errors.yearOfStudy && (
                   <p className="text-red-400 text-xs mt-1">
@@ -188,12 +205,21 @@ const JoinSection = () => {
                   </p>
                 )}
               </div>
-              <button
+              {/* <button
                 type="submit"
                 className="w-full bg-[#0d6efd] hover:bg-[#0b5ed7] text-white py-2.5 sm:py-3 rounded-md transition-all duration-300 hover:shadow-lg text-sm sm:text-base font-medium mt-2"
               >
                 Join the Club
-              </button>
+              </button> */}
+
+              {/* Remove the below Link when join-us page is fixed */}
+              <Link
+                href="https://forms.cloud.microsoft/r/8hQ5ej4DuB"
+                target="_blank"
+                className="block w-full text-center bg-[#0d6efd] hover:bg-[#0b5ed7] text-white py-2.5 sm:py-3 rounded-md transition-all duration-300 hover:shadow-lg text-sm sm:text-base font-medium mt-2"
+              >
+                Join the Club
+              </Link>
             </form>
           </div>
         </div>
