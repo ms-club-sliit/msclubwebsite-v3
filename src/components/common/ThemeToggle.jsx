@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Moon, Sun } from "lucide-react";
 
 const STORAGE_KEY = "theme";
 
@@ -51,19 +52,20 @@ const ThemeToggle = ({ mobile = false }) => {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   };
 
-  if (!mounted) {
+  const isDark = mounted && theme === "dark";
+  const Icon = isDark ? Sun : Moon;
+  const label = `Switch to ${isDark ? "light" : "dark"} mode`;
+
+  if (mobile) {
     return (
       <button
         type="button"
-        aria-label="Toggle theme"
-        className={
-          mobile
-            ? "w-full flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-white"
-            : "hidden md:inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/20 bg-white/5 text-white"
-        }
+        onClick={toggleTheme}
+        aria-label={label}
+        className="flex h-11 w-full items-center justify-between rounded-lg px-3 text-[15px] text-fg-2 transition-colors hover:bg-raised hover:text-fg"
       >
-        <span className="text-sm">{mobile ? "Theme" : ""}</span>
-        <span className="text-lg">🌙</span>
+        <span>{isDark ? "Light mode" : "Dark mode"}</span>
+        <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
       </button>
     );
   }
@@ -72,28 +74,11 @@ const ThemeToggle = ({ mobile = false }) => {
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-      aria-pressed={theme === "dark"}
-      className={
-        mobile
-          ? "w-full flex items-center justify-between rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 px-4 py-3 text-white transition-all"
-          : "hidden md:inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-white transition-all"
-      }
+      aria-label={label}
+      title={label}
+      className="hidden h-9 w-9 items-center justify-center rounded-lg text-fg-2 transition-colors hover:bg-raised hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:inline-flex"
     >
-      {mobile ? (
-        <>
-          <span className="text-sm font-medium">
-            {theme === "dark" ? "Dark Mode" : "Light Mode"}
-          </span>
-          <span className="text-lg" aria-hidden="true">
-            {theme === "dark" ? "☀️" : "🌙"}
-          </span>
-        </>
-      ) : (
-        <span className="text-lg leading-none" aria-hidden="true">
-          {theme === "dark" ? "☀️" : "🌙"}
-        </span>
-      )}
+      <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
     </button>
   );
 };

@@ -42,3 +42,5 @@ next-env.d.ts
 #Temp
 src/test.js
 pnpm-lock.yaml
+# Claude Code (personal settings)
+.claude/settings.local.json

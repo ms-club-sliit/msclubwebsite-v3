@@ -5,35 +5,36 @@ import React, { Suspense } from "react";
 
 function page() {
   return (
-    <div className="bg-slate-100 text-slate-900 dark:bg-[#0F172A] dark:text-white">
+    <>
       <Header />
 
-      <section className="min-h-screen px-6 lg:px-16">
-        <div className="max-w-5xl w-full px-6 lg:px-16 mx-auto">
-          <div className="flex flex-col items-start justify-start mt-6">
-            <p className="text-slate-500 dark:text-slate-400 text-base sm:text-lg lg:text-xl mb-2">
-              Have a question or idea?
-            </p>
-
-            <h1 className="text-slate-900 dark:text-white text-4xl sm:text-5xl lg:text-6xl font-bold mb-8 leading-tight">
-              Join With Us
+      <main>
+        <section className="px-6 pt-16 md:px-8 md:pt-24">
+          <div className="mx-auto max-w-3xl">
+            <h1 className="text-4xl font-medium tracking-[-0.03em] text-fg md:text-6xl">
+              Join with us
             </h1>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-fg-2">
+              Two short steps. After you apply, one of our members will contact
+              you for a short interview.
+            </p>
           </div>
-        </div>
+        </section>
 
+        {/* useSearchParams in the form requires a Suspense boundary */}
         <Suspense
           fallback={
-            <div className="flex justify-center items-center py-20">
-              <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+            <div className="flex justify-center py-20">
+              <div className="h-6 w-6 animate-spin rounded-full border-2 border-accent border-t-transparent" />
             </div>
           }
         >
           <JoinUsFormSection />
         </Suspense>
-      </section>
+      </main>
 
       <Footer />
-    </div>
+    </>
   );
 }
 
