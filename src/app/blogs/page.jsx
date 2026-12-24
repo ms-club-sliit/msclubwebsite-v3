@@ -4,6 +4,9 @@ import BlogSection from "@/components/blog/BlogSection";
 import Hero from "@/components/common/Hero";
 import { SOCIAL_LINKS } from "@/constants/generalConstants";
 
+// Re-fetch the Medium feed at most once a week (seconds). Must be a literal.
+export const revalidate = 604800;
+
 export const metadata = {
   title: "Blogs",
   description:

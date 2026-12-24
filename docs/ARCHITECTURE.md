@@ -23,7 +23,7 @@ How the MS Club website fits together. For day-to-day content updates, see [CONT
 | `/` | `app/page.jsx` | `home/*` (About, History, Events, Benefits, Join) | `data/eventData.js`, `data/heroSlides.json` |
 | `/about` | `app/about/page.js` re-exports `about-us-2.js` | `aboutUs/Team.js`, `aboutUs/join-our-section.js` | `data/boardMembers.json` |
 | `/events` | `app/events/page.jsx` | `events/EventSection.jsx`, `events/EventCard.jsx` | `data/eventData.js` |
-| `/blogs` | `app/blogs/page.jsx` | `blog/BlogSection.jsx`, `blog/BlogCard.jsx` | Medium RSS-to-JSON feed (`NEXT_PUBLIC_BLOG_API_URL`) |
+| `/blogs` | `app/blogs/page.jsx` | `blog/BlogSection.jsx` (server), `blog/BlogList.jsx`, `blog/BlogCard.jsx` | Medium RSS-to-JSON feed (`NEXT_PUBLIC_BLOG_API_URL`), fetched on the server, revalidated weekly |
 | `/contact` | `app/contact/page.js` | `contact/contactFormSection.jsx` | POST `/contact` |
 | `/join-us` | `app/join-us/page.js` | `joinUs/JoinUsFormSection.jsx` (two-step form) | POST `/application` |
 
@@ -31,14 +31,14 @@ Every page renders its own `common/Header` and `common/Footer`, and most render 
 
 ## Rendering model
 
-Almost every section component is a client component (`"use client"`) because of framer-motion, state or browser APIs. Content in `src/data/` is imported straight into components and bundled at build time, so a content change needs a rebuild and redeploy. Nothing is fetched at build time and there are no Route Handlers, server actions or middleware.
+Almost every section component is a client component (`"use client"`) because of framer-motion, state or browser APIs. Content in `src/data/` is imported straight into components and bundled at build time, so a content change needs a rebuild and redeploy. The one exception is `/blogs`: `blog/BlogSection.jsx` is an async server component that fetches the Medium feed and passes the posts to the client `blog/BlogList.jsx` (search). The route is ISR (`revalidate = 604800`, one week), so the feed is fetched at build time and then at most once a week; if a revalidation fails, the last good page keeps being served. There are no Route Handlers, server actions or middleware.
 
 ## Data flow for network calls
 
 ```
 component ──> src/apis/index.js ──> utils/apiUtils.js (axios, baseURL = NEXT_PUBLIC_BACKEND_BASE_URL, 15 s timeout)
                     │                   └─ response interceptor turns HTTP errors into Error("Server error: <status>")
-                    └─ fetchBlogPosts uses plain axios against NEXT_PUBLIC_BLOG_API_URL and returns `.items`
+                    └─ fetchBlogPosts (server only) uses fetch() with next.revalidate = BLOG_REVALIDATE_SECONDS against NEXT_PUBLIC_BLOG_API_URL and returns the first 6 `.items`, mapped to { id, title, link, author, image, pubDate }
 ```
 
 - Endpoint paths are in `constants/apiConstants.js` (`JOIN_API_ENDPOINT = "/application"`, `CONTACT_API_ENDPOINT = "/contact"`).
@@ -64,7 +64,7 @@ component ──> src/apis/index.js ──> utils/apiUtils.js (axios, baseURL = 
 | Variable | Used by | Notes |
 | --- | --- | --- |
 | `NEXT_PUBLIC_BACKEND_BASE_URL` | `utils/apiUtils.js` | Join and contact form submissions |
-| `NEXT_PUBLIC_BLOG_API_URL` | `apis/index.js` | Returns JSON with an `items` array (RSS-to-JSON of the club's Medium feed) |
+| `NEXT_PUBLIC_BLOG_API_URL` | `apis/index.js` | Returns JSON with an `items` array (RSS-to-JSON of the club's Medium feed). Read only on the server; if unset, `/blogs` shows its empty state |
 
 Both are read through `constants/build-constants.js` and inlined at **build** time. Changing them means rebuilding. They're public, so never store secrets in them.
 

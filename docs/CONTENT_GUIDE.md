@@ -62,4 +62,4 @@ Only `linkedin`, `github`, `facebook` and `instagram` are shown as icons. Leave 
 
 ## Blog
 
-The `/blogs` page reads the club's Medium feed through the URL in `NEXT_PUBLIC_BLOG_API_URL` and shows the latest 6 posts. Publish on the [MS Club Medium page](https://medium.com/ms-club-of-sliit) and the posts appear here; there's nothing to change in this repo.
+The `/blogs` page reads the club's Medium feed through the URL in `NEXT_PUBLIC_BLOG_API_URL` and shows the latest 6 posts. Publish on the [MS Club Medium page](https://medium.com/ms-club-of-sliit) and the posts appear here within a week (the feed is cached on the server and refreshed weekly, or on the next deploy); there's nothing to change in this repo.

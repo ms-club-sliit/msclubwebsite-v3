@@ -66,7 +66,7 @@ Note the folder is `src/apis/` (plural), not `src/api/`. Import with the `@/` al
 - **Events**: `src/data/eventData.js` exports `workshopData`, `CURRENT_BOARD_YEAR`, `sortEventsNewestFirst`, `formatEventDate`. Always render events through `sortEventsNewestFirst`; the home page shows the top 3, `/events` splits by `boardYear === CURRENT_BOARD_YEAR` into Current/Past tabs. Use the `add-event` skill.
 - **Board members**: `src/data/boardMembers.json` is an array of years, **newest first**; index 0 is shown by default on `/about`. Use the `update-board` skill.
 - **Backend**: `apiClient` in `utils/apiUtils.js` uses `NEXT_PUBLIC_BACKEND_BASE_URL`; endpoints live in `constants/apiConstants.js`; new calls go in `src/apis/index.js`. Validate forms with a Yup schema in `src/types/<feature>/index.js` and show results with `ToastUtils`.
-- **Env**: copy `sample.env` to `.env` (`NEXT_PUBLIC_BACKEND_BASE_URL`, `NEXT_PUBLIC_BLOG_API_URL`). Both are `NEXT_PUBLIC_`, so they're inlined into the client bundle at build time; never put secrets in them. The blog page fails (shows a toast) without `NEXT_PUBLIC_BLOG_API_URL`.
+- **Env**: copy `sample.env` to `.env` (`NEXT_PUBLIC_BACKEND_BASE_URL`, `NEXT_PUBLIC_BLOG_API_URL`). Both are `NEXT_PUBLIC_`, so they're inlined into the client bundle at build time; never put secrets in them. `NEXT_PUBLIC_BLOG_API_URL` is only read on the server (`/blogs` is ISR, revalidated weekly); without it the page shows its empty state.
 
 ## Current state worth knowing
 
