@@ -5,6 +5,7 @@ import ThemeToggle from "./ThemeToggle";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
+import { JOIN_FORM_URL } from "@/constants/generalConstants";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -73,7 +74,7 @@ const Header = () => {
 
         <Link
           // href="/join-us"
-          href="https://forms.cloud.microsoft/r/8hQ5ej4DuB"
+          href={JOIN_FORM_URL}
           target="_blank" // remove this when join-us page is fixed
           className="btn btn-sm btn-primary hidden md:inline-flex"
         >

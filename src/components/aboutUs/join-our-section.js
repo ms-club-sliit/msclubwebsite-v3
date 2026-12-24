@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { JOIN_FORM_URL } from "@/constants/generalConstants";
 
 export default function JoinOurSection() {
   return (
@@ -17,7 +18,7 @@ export default function JoinOurSection() {
 
         {/* Points to the same form as the other "Join" buttons while /join-us is being fixed */}
         <Link
-          href="https://forms.cloud.microsoft/r/8hQ5ej4DuB"
+          href={JOIN_FORM_URL}
           target="_blank"
           className="btn btn-lg btn-primary shrink-0"
         >

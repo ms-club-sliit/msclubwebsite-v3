@@ -69,8 +69,8 @@ Note the folder is `src/apis/` (plural), not `src/api/`. Import with the `@/` al
 
 ## Current state worth knowing
 
-- The **"Join the Club" buttons** (desktop Header, Hero, home `JoinSection`) temporarily point to a Microsoft Forms link instead of `/join-us`. Comments mark where to switch back; don't change this unless asked. The `/join-us` form (`joinUs/JoinUsFormSection.jsx`) still exists, and the mobile menu's "Join Us" still links to it.
-- **Known bug:** `common/Hero.jsx` hard-codes that Forms URL for its first button and doesn't accept a `button1Link` prop (it's commented out). So the `button1Link` passed by `/events` ("More Info On Facebook") and `/blogs` ("Follow Our Medium Page") is ignored and those buttons open the join form. The `logoLink` prop those pages pass is also unused.
+- The **"Join" buttons** (desktop Header, the Hero's default first button, home `JoinSection`, About page CTA) temporarily point to a Microsoft Form instead of `/join-us`. The URL lives in one place, `JOIN_FORM_URL` in `constants/generalConstants.js`; switch it back to `"/join-us"` there when the page is ready. Don't change this unless asked. The mobile menu's "Join Us" and the footer still link to `/join-us`.
+- **Hero links**: `button1Link` / `button2Link` set where the buttons go. Links starting with `http` open in a new tab automatically; internal routes and `#anchors` stay in the same tab. Pass `button1Target` / `button2Target` to override.
 - `/join-us` reads prefill values from query params (`useSearchParams`), so its form must stay wrapped in `<Suspense>` or the build fails.
 
 ## Git workflow

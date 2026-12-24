@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { CheckIcon, ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { JOIN_FORM_URL } from "@/constants/generalConstants";
 
 const YEAR_OPTIONS = [
   "1st Year - Semester 1",
@@ -227,7 +228,7 @@ const JoinSection = () => {
 
             {/* Remove the below Link when join-us page is fixed */}
             <Link
-              href="https://forms.cloud.microsoft/r/8hQ5ej4DuB"
+              href={JOIN_FORM_URL}
               target="_blank"
               className="btn btn-md btn-primary w-full"
             >

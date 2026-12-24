@@ -77,8 +77,7 @@ Both are read through `constants/build-constants.js` and inlined at **build** ti
 
 ## Known quirks and tech debt
 
-- `Hero.jsx` hard-codes the join Microsoft Forms URL for its first button, so the `button1Link` passed by `/events` and `/blogs` is ignored. The `logoLink` prop is also unused.
-- The "Join the Club" CTAs point to Microsoft Forms while `/join-us` is being fixed. The mobile menu still links to `/join-us`.
+- The "Join" buttons point to a Microsoft Form (`JOIN_FORM_URL` in `constants/generalConstants.js`) while `/join-us` is being fixed. The mobile menu and footer still link to `/join-us`.
 - File naming is inconsistent in `aboutUs/` and `app/about/` (`Team.js`, `join-our-section.js`, `about-us-2.js`).
 - Unused files still in the tree: `components/events/EventHeroSection.jsx`, `components/home/EventCard.jsx`, `components/joinUs/FeatureCard.jsx`.
 - `antd` and `@ant-design/icons` are installed but unused, so they can be removed from `package.json`.

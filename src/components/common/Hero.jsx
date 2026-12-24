@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import slidesData from "@/data/heroSlides.json";
+import { JOIN_FORM_URL } from "@/constants/generalConstants";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -13,11 +14,12 @@ const Hero = ({
   paragraph = "A volunteer-run student community at SLIIT, bridging the skill gap between undergraduates and industry professionals since 2018.",
   stamp,
   button1Text = "Join the Club",
-  // button1Link = "/join-us", // uncomment this line when join-us page is fixed.
+  button1Link = JOIN_FORM_URL,
+  button1Target,
   button2Text = "Explore Events",
   button2Link = "/events",
   showSecondButton = true,
-  button2Target = "_self",
+  button2Target,
   compact = false,
 }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -32,6 +34,18 @@ const Hero = ({
   }, [slides.length]);
 
   const formatIndex = (n) => String(n).padStart(2, "0");
+
+  // External links open in a new tab unless a target is passed explicitly;
+  // internal routes and same-page anchors (e.g. "#social-media") stay in this tab.
+  const linkProps = (href, target) => {
+    const resolvedTarget =
+      target ?? (/^https?:\/\//.test(href) ? "_blank" : undefined);
+    return {
+      href,
+      target: resolvedTarget,
+      rel: resolvedTarget === "_blank" ? "noopener noreferrer" : undefined,
+    };
+  };
 
   return (
     <section
@@ -89,8 +103,7 @@ const Hero = ({
 
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <Link
-              href="https://forms.cloud.microsoft/r/8hQ5ej4DuB"
-              target="_blank"
+              {...linkProps(button1Link, button1Target)}
               className="btn btn-lg btn-primary focus-visible:ring-offset-[#07080d]"
             >
               {button1Text}
@@ -98,11 +111,7 @@ const Hero = ({
 
             {showSecondButton && (
               <Link
-                href={button2Link}
-                target={button2Target}
-                rel={
-                  button2Target === "_blank" ? "noopener noreferrer" : undefined
-                }
+                {...linkProps(button2Link, button2Target)}
                 className="btn btn-lg border border-white/15 bg-white/10 text-white backdrop-blur-sm hover:bg-white/15 focus-visible:ring-offset-[#07080d]"
               >
                 {button2Text}
