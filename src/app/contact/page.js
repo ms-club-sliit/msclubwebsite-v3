@@ -12,6 +12,12 @@ import BackgroundContainer from "@/components/common/BackgroundContainer";
 import { SOCIAL_LINKS } from "@/constants/generalConstants";
 import ContactForm from "@/components/contact/contactFormSection";
 
+export const metadata = {
+  title: "Contact",
+  description:
+    "Follow MS Club of SLIIT on social media, read answers to common questions, or send the club a message.",
+};
+
 // Handles match the URLs in SOCIAL_LINKS
 const socialItems = [
   {

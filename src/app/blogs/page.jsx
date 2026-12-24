@@ -4,6 +4,12 @@ import BlogSection from "@/components/blog/BlogSection";
 import Hero from "@/components/common/Hero";
 import { SOCIAL_LINKS } from "@/constants/generalConstants";
 
+export const metadata = {
+  title: "Blogs",
+  description:
+    "Articles written by MS Club of SLIIT members and published on the club’s Medium page.",
+};
+
 export default function blog() {
   return (
     <>

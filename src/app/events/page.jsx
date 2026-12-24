@@ -6,6 +6,12 @@ import Hero from "@/components/common/Hero";
 import { SOCIAL_LINKS } from "@/constants/generalConstants";
 import { CURRENT_BOARD_YEAR } from "@/data/eventData";
 
+export const metadata = {
+  title: "Events",
+  description:
+    "Workshops, hackathons and sessions organized by MS Club of SLIIT, from the current board and past boards.",
+};
+
 const page = () => {
   return (
     <>

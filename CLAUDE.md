@@ -36,7 +36,8 @@ Note the folder is `src/apis/` (plural), not `src/api/`. Import with the `@/` al
 
 ## Conventions
 
-- **Pages** are thin: `Header` + `Hero` (props for title/text/buttons, `compact` for sub-pages, optional mono `stamp`) + section components + `Footer`. Each page composes its own Header/Footer; there's no shared layout for them. `src/app/layout.js` only sets the fonts, metadata, the theme bootstrap script and `<ToastContainer />`.
+- **Pages** are thin: `Header` + `Hero` (props for title/text/buttons, `compact` for sub-pages, optional mono `stamp`) + section components + `Footer`. Each page composes its own Header/Footer; there's no shared layout for them. `src/app/layout.js` only sets the fonts, the site-wide metadata defaults and title template, the theme bootstrap script and `<ToastContainer />`.
+- **Page titles**: every `page.js` exports `metadata` with a short `title` (e.g. `"Events"`) and a `description`. The template in `layout.js` turns the title into `"Events | MS Club of SLIIT"`, and link previews (`og:title`) use it too. A new page must do the same, so `page.js` has to stay a server component; put `"use client"` in its section components instead.
 - **Components**: PascalCase `.jsx`, default export, function components. Add `"use client"` only when the component uses state, effects, browser APIs or framer-motion. Some older files (`aboutUs/Team.js`, `aboutUs/join-our-section.js`, `app/about/about-us-2.js`) break the naming pattern; leave them unless a task is specifically about them.
 - **Styling uses theme tokens, not raw colors.** Colors are CSS variables in `src/app/globals.css` (`:root` = light, `.dark` = dark), exposed as Tailwind colors in `tailwind.config.js`, so one class works in both themes:
   - surfaces: `bg-page`, `bg-card`, `bg-raised`, `bg-deep`

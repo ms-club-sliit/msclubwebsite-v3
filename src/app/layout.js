@@ -9,10 +9,20 @@ const mono = JetBrains_Mono({
   variable: "--font-mono",
 });
 
+// Site-wide defaults. Each page exports its own `metadata` with a short `title`,
+// which the template turns into e.g. "Events | MS Club of SLIIT".
 export const metadata = {
-  title: "MS CLUB OF SLIIT",
+  title: {
+    default: "MS Club of SLIIT",
+    template: "%s | MS Club of SLIIT",
+  },
   description:
-    "A volunteer-driven student community aiming to bridge the skill gap between an Undergraduate and an Industry Professional.",
+    "A volunteer-driven student community aiming to bridge the skill gap between an undergraduate and an industry professional.",
+  applicationName: "MS Club of SLIIT",
+  openGraph: {
+    siteName: "MS Club of SLIIT",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }) {

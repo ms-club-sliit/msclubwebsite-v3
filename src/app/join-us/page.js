@@ -3,6 +3,12 @@ import Header from "@/components/common/Header";
 import JoinUsFormSection from "@/components/joinUs/JoinUsFormSection";
 import React, { Suspense } from "react";
 
+export const metadata = {
+  title: "Join us",
+  description:
+    "Apply to join MS Club of SLIIT in two short steps. Open to SLIIT students from year 1 to year 4.",
+};
+
 function page() {
   return (
     <>
