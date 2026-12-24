@@ -1,13 +1,28 @@
-import { Inter } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ToastContainer } from "react-toastify";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
+});
 
+// Site-wide defaults. Each page exports its own `metadata` with a short `title`,
+// which the template turns into e.g. "Events | MS Club of SLIIT".
 export const metadata = {
-  title: "MS CLUB OF SLIIT",
+  title: {
+    default: "MS Club of SLIIT",
+    template: "%s | MS Club of SLIIT",
+  },
   description:
-    "A volunteer-driven student community aiming to bridge the skill gap between an Undergraduate and an Industry Professional.",
+    "A volunteer-driven student community aiming to bridge the skill gap between an undergraduate and an industry professional.",
+  applicationName: "MS Club of SLIIT",
+  openGraph: {
+    siteName: "MS Club of SLIIT",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }) {
@@ -24,11 +39,15 @@ export default function RootLayout({ children }) {
   `;
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${mono.variable}`}
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className={inter.className}>
+      <body className="font-sans">
         {children}
         <ToastContainer />
       </body>

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { ChevronLeft, ChevronRight, FileText, User } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import BackgroundContainer from "@/components/common/BackgroundContainer";
 import { submitJoinForm } from "@/apis";
 import ToastUtils from "@/utils/toastUtils";
@@ -9,6 +9,24 @@ import { joinUsSchema1, joinUsSchema2 } from "@/types/joinUs";
 import { useSearchParams } from "next/navigation";
 
 /* ---------- Reusable Fields ---------- */
+
+const Label = ({ htmlFor, label, required }) => (
+  <label htmlFor={htmlFor} className="field-label">
+    {label} {required && <span className="text-red-500">*</span>}
+  </label>
+);
+
+const FieldError = ({ id, error }) =>
+  error ? (
+    <p id={`${id}-error`} className="field-error">
+      {error}
+    </p>
+  ) : null;
+
+const errorProps = (id, error) => ({
+  "aria-invalid": error ? "true" : undefined,
+  "aria-describedby": error ? `${id}-error` : undefined,
+});
 
 const InputField = ({
   id,
@@ -34,12 +52,7 @@ const InputField = ({
 
   return (
     <div>
-      <label
-        htmlFor={id}
-        className="block text-slate-900 dark:text-white text-sm sm:text-base font-medium mb-2"
-      >
-        {label} {required && <span className="text-red-500">*</span>}
-      </label>
+      <Label htmlFor={id} label={label} required={required} />
       <input
         id={id}
         name={id}
@@ -49,17 +62,12 @@ const InputField = ({
         placeholder={placeholder}
         maxLength={maxLength}
         pattern={pattern}
-        className={`w-full px-3 sm:px-4 py-3 sm:py-3.5 text-sm sm:text-base rounded-lg border transition-all duration-200
-          bg-white text-slate-900 border-slate-300 shadow-sm
-          focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-400
-          dark:bg-slate-900 dark:text-white dark:border-slate-700 dark:shadow-none
-          ${error ? "border-red-500 focus:ring-red-500 focus:border-red-500" : ""}`}
+        className="field"
         required={required}
         autoComplete={getAutoComplete(type)}
+        {...errorProps(id, error)}
       />
-      {error && (
-        <p className="text-red-500 text-xs sm:text-sm mt-1">{error}</p>
-      )}
+      <FieldError id={id} error={error} />
     </div>
   );
 };
@@ -75,12 +83,7 @@ const TextareaField = ({
   error = "",
 }) => (
   <div>
-    <label
-      htmlFor={id}
-      className="block text-slate-900 dark:text-white text-sm sm:text-base font-medium mb-2"
-    >
-      {label} {required && <span className="text-red-500">*</span>}
-    </label>
+    <Label htmlFor={id} label={label} required={required} />
     <textarea
       id={id}
       name={id}
@@ -88,14 +91,11 @@ const TextareaField = ({
       value={value}
       onChange={onChange}
       placeholder={placeholder}
-      className={`w-full px-3 sm:px-4 py-3 sm:py-3.5 text-sm sm:text-base rounded-lg border resize-y min-h-[80px] transition-all duration-200
-        bg-white text-slate-900 border-slate-300 shadow-sm
-        focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-400
-        dark:bg-slate-900 dark:text-white dark:border-slate-700 dark:shadow-none
-        ${error ? "border-red-500 focus:ring-red-500 focus:border-red-500" : ""}`}
+      className="field resize-y"
       required={required}
+      {...errorProps(id, error)}
     />
-    {error && <p className="text-red-500 text-xs sm:text-sm mt-1">{error}</p>}
+    <FieldError id={id} error={error} />
   </div>
 );
 
@@ -109,87 +109,56 @@ const SelectField = ({
   error = "",
 }) => (
   <div>
-    <label
-      htmlFor={id}
-      className="block text-sm sm:text-base font-medium text-slate-900 dark:text-white mb-2"
-    >
-      {label} {required && <span className="text-red-500">*</span>}
-    </label>
+    <Label htmlFor={id} label={label} required={required} />
     <div className="relative">
       <select
         id={id}
         name={id}
         value={value}
         onChange={onChange}
-        className={`w-full px-3 sm:px-4 py-3 sm:py-3.5 text-sm sm:text-base rounded-lg border appearance-none transition-all duration-200
-          bg-white text-slate-900 border-slate-300 shadow-sm
-          focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-400
-          dark:bg-slate-900 dark:text-white dark:border-slate-700 dark:shadow-none
-          ${error ? "border-red-500 focus:ring-red-500 focus:border-red-500" : ""}`}
+        className="field"
         required={required}
+        {...errorProps(id, error)}
       >
-        <option value="">Select {label}</option>
+        <option value="">Select {label.toLowerCase()}</option>
         {options.map((option) => (
           <option key={option} value={option}>
             {option}
           </option>
         ))}
       </select>
-      <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400 dark:text-slate-500">
-        ▼
-      </span>
+      <ChevronDown
+        size={16}
+        strokeWidth={1.5}
+        className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-fg-3"
+        aria-hidden="true"
+      />
     </div>
-    {error && <p className="text-red-500 text-xs sm:text-sm mt-1">{error}</p>}
+    <FieldError id={id} error={error} />
   </div>
 );
 
-/* ---------- Progress / Step Indicator ---------- */
+/* ---------- Step Indicator ---------- */
 
-const ProgressBar = ({ currentStep, totalSteps }) => {
-  const progressPercentage = (currentStep / totalSteps) * 100;
-
-  return (
-    <div className="mb-8">
-      <div className="flex justify-between items-center mb-4">
-        <span className="text-sm font-medium text-slate-600 dark:text-slate-300">
-          Step {currentStep} of {totalSteps}
-        </span>
-        <span className="text-sm font-medium text-blue-500">
-          {Math.round(progressPercentage)}%
-        </span>
-      </div>
-      <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
-        <div
-          className="bg-gradient-to-r from-blue-500 to-blue-400 h-2 rounded-full transition-all duration-500 ease-out"
-          style={{ width: `${progressPercentage}%` }}
-        />
-      </div>
-    </div>
-  );
-};
-
-const StepIndicator = ({ currentStep, totalSteps }) => (
-  <div className="flex justify-center items-center mb-8">
-    {[...Array(totalSteps)].map((_, index) => (
-      <React.Fragment key={index}>
-        <div
-          className={`flex items-center justify-center w-10 h-10 rounded-full border-2 transition-all duration-300 ${
-            index + 1 <= currentStep
-              ? "bg-blue-600 border-blue-600 text-white"
-              : "bg-transparent border-slate-300 text-slate-500 dark:border-slate-600 dark:text-slate-400"
+const StepIndicator = ({ currentStep, totalSteps, title, subtitle }) => (
+  <div className="mb-8">
+    <p className="stamp">
+      Step {currentStep} of {totalSteps}
+    </p>
+    <div className="mt-3 flex gap-1.5" aria-hidden="true">
+      {[...Array(totalSteps)].map((_, index) => (
+        <span
+          key={index}
+          className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
+            index < currentStep ? "bg-accent" : "bg-raised"
           }`}
-        >
-          {index + 1 === 1 ? <User size={20} /> : <FileText size={20} />}
-        </div>
-        {index < totalSteps - 1 && (
-          <div
-            className={`w-16 h-0.5 transition-all duration-300 ${
-              index + 1 < currentStep ? "bg-blue-600" : "bg-slate-300 dark:bg-slate-700"
-            }`}
-          />
-        )}
-      </React.Fragment>
-    ))}
+        />
+      ))}
+    </div>
+    <h2 className="mt-6 text-2xl font-medium tracking-[-0.01em] text-fg">
+      {title}
+    </h2>
+    <p className="mt-2 text-[15px] text-fg-2">{subtitle}</p>
   </div>
 );
 
@@ -363,11 +332,13 @@ const JoinUsFormSection = () => {
     try {
       const submissionData = prepareSubmissionData();
       await submitJoinForm(submissionData);
-      ToastUtils.success("Application submitted successfully!");
+      ToastUtils.success(
+        "Application submitted. We’ll contact you about a short interview.",
+      );
       setFormData(initialFormState);
       setCurrentStep(1);
     } catch (_error) {
-      ToastUtils.warn("Something went wrong! Please try again.");
+      ToastUtils.warn("Couldn’t submit your application. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -377,19 +348,17 @@ const JoinUsFormSection = () => {
     if (currentStep === 1) {
       return (
         <>
-          <div className="text-center mb-8">
-            <h3 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white mb-2">
-              Basic Information
-            </h3>
-            <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base">
-              Let&apos;s start with your basic details
-            </p>
-          </div>
+          <StepIndicator
+            currentStep={currentStep}
+            totalSteps={totalSteps}
+            title="Basic information"
+            subtitle="Let’s start with your basic details"
+          />
 
-          <div className="grid grid-cols-1 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 gap-5">
             <InputField
               id="studentId"
-              label="SLIIT Student ID"
+              label="SLIIT student ID"
               value={formData.studentId}
               onChange={handleInputChange}
               placeholder="IT21012345"
@@ -399,7 +368,7 @@ const JoinUsFormSection = () => {
 
             <InputField
               id="fullName"
-              label="Full Name"
+              label="Full name"
               value={formData.fullName}
               onChange={handleInputChange}
               placeholder="Tharindu Jayasingha"
@@ -409,7 +378,7 @@ const JoinUsFormSection = () => {
 
             <InputField
               id="email"
-              label="Email Address"
+              label="Email address"
               type="email"
               value={formData.email}
               onChange={handleInputChange}
@@ -420,7 +389,7 @@ const JoinUsFormSection = () => {
 
             <InputField
               id="mobile"
-              label="Mobile Number"
+              label="Mobile number"
               maxLength={10}
               pattern="[0-9]{10}"
               type="tel"
@@ -433,7 +402,7 @@ const JoinUsFormSection = () => {
 
             <SelectField
               id="academicYear"
-              label="Academic Year"
+              label="Academic year"
               options={academicOptions}
               value={formData.academicYear}
               onChange={handleInputChange}
@@ -443,24 +412,24 @@ const JoinUsFormSection = () => {
 
             <TextareaField
               id="selfIntroduction"
-              label="Self Introduction"
+              label="Self introduction"
               rows={4}
               value={formData.selfIntroduction}
               onChange={handleInputChange}
-              placeholder="Tell us about yourself, your interests, and background..."
+              placeholder="Your interests and background"
               required
               error={errors.selfIntroduction}
             />
           </div>
 
-          <div className="flex justify-end mt-8">
+          <div className="mt-8 flex justify-end border-t border-line pt-6">
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 sm:px-8 py-3 sm:py-4 text-sm sm:text-base font-semibold text-white shadow-lg shadow-blue-500/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-slate-100 dark:focus:ring-offset-slate-900"
+              className="btn btn-md btn-primary"
             >
-              <span>Next Step</span>
-              <ChevronRight size={20} className="text-white" />
+              Next step
+              <ChevronRight size={18} strokeWidth={1.5} />
             </button>
           </div>
         </>
@@ -469,19 +438,17 @@ const JoinUsFormSection = () => {
 
     return (
       <>
-        <div className="text-center mb-8">
-          <h3 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white mb-2">
-            Tell Us More About You
-          </h3>
-          <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base">
-            Share your experiences, interests, and goals with us
-          </p>
-        </div>
+        <StepIndicator
+          currentStep={currentStep}
+          totalSteps={totalSteps}
+          title="Tell us more about you"
+          subtitle="Share your experiences, interests and goals with us"
+        />
 
-        <div className="grid grid-cols-1 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 gap-5">
           <TextareaField
             id="whyJoin"
-            label="Why Join MS Club?"
+            label="Why do you want to join MS Club?"
             rows={3}
             value={formData.whyJoin}
             onChange={handleInputChange}
@@ -490,10 +457,10 @@ const JoinUsFormSection = () => {
             error={errors.whyJoin}
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <InputField
               id="linkedIn"
-              label="LinkedIn Profile"
+              label="LinkedIn profile"
               type="url"
               value={formData.linkedIn}
               onChange={handleInputChange}
@@ -504,7 +471,7 @@ const JoinUsFormSection = () => {
 
             <InputField
               id="github"
-              label="GitHub Profile"
+              label="GitHub profile"
               type="url"
               value={formData.github}
               onChange={handleInputChange}
@@ -516,7 +483,7 @@ const JoinUsFormSection = () => {
 
           <InputField
             id="blogPage"
-            label="Blog Page"
+            label="Blog page"
             type="url"
             value={formData.blogPage}
             onChange={handleInputChange}
@@ -526,35 +493,35 @@ const JoinUsFormSection = () => {
 
           <TextareaField
             id="skills"
-            label="Skills & Talents"
+            label="Skills and talents"
             value={formData.skills}
             onChange={handleInputChange}
-            placeholder="Programming, Web Development, UI/UX Design, Public Speaking, Content Writing, Video Editing (comma separated)"
+            placeholder="Comma separated, e.g. Web development, UI/UX design, Public speaking"
             required
             error={errors.skills}
           />
 
           <TextareaField
             id="volunteeringExperience"
-            label="Leadership & Volunteering Experience"
+            label="Leadership and volunteering experience"
             value={formData.volunteeringExperience}
             onChange={handleInputChange}
-            placeholder="Any leadership roles or volunteering experience..."
+            placeholder="Leadership roles or volunteering you’ve done"
             error={errors.volunteeringExperience}
           />
 
           <TextareaField
             id="challengeSolved"
-            label="Challenge & Solution"
+            label="A challenge you solved"
             value={formData.challengeSolved}
             onChange={handleInputChange}
-            placeholder="Describe a challenge you faced and how you solved it..."
+            placeholder="What the challenge was and how you solved it"
             error={errors.challengeSolved}
           />
 
           <TextareaField
             id="futureVision"
-            label="Future Vision"
+            label="Future vision"
             value={formData.futureVision}
             onChange={handleInputChange}
             placeholder="Where do you see yourself in 5 years?"
@@ -563,13 +530,13 @@ const JoinUsFormSection = () => {
           />
         </div>
 
-        <div className="flex flex-col sm:flex-row justify-between gap-4 mt-8">
+        <div className="mt-8 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:justify-between">
           <button
             type="button"
             onClick={handleBack}
-            className="order-2 sm:order-1 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-200 px-6 sm:px-8 py-3 sm:py-4 text-sm sm:text-base font-medium text-slate-900 shadow-sm transition-all duration-300 hover:bg-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-100 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700 dark:focus:ring-slate-600 dark:focus:ring-offset-slate-900"
+            className="btn btn-md btn-secondary order-2 sm:order-1"
           >
-            <ChevronLeft size={20} />
+            <ChevronLeft size={18} strokeWidth={1.5} />
             Back
           </button>
 
@@ -577,16 +544,15 @@ const JoinUsFormSection = () => {
             type="submit"
             disabled={isSubmitting}
             onClick={handleSubmit}
-            className={`order-1 sm:order-2 inline-flex min-w-[160px] items-center justify-center gap-2 rounded-xl px-6 sm:px-8 py-3 sm:py-4 text-sm sm:text-base font-semibold text-white transition-all duration-300 ${
-              isSubmitting
-                ? "bg-slate-500 cursor-not-allowed"
-                : "bg-[#2E6EFA] hover:bg-[#2B5BBF] shadow-lg hover:shadow-xl"
-            } focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-slate-100 dark:focus:ring-offset-slate-900`}
+            className="btn btn-md btn-primary order-1 min-w-40 sm:order-2"
           >
             {isSubmitting ? (
               <>
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                Submitting...
+                <span
+                  className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+                  aria-hidden="true"
+                />
+                Submitting
               </>
             ) : (
               "Join the Club"
@@ -598,27 +564,11 @@ const JoinUsFormSection = () => {
   };
 
   return (
-    <section className="join-us-section bg-slate-100 dark:bg-primary-bg min-h-screen py-section-y px-section-x sm:px-2 sm:py-6">
-      <BackgroundContainer>
-        <div className="join-us-panel bg-white/95 dark:bg-[#0F172A]/90 backdrop-blur-lg rounded-xl sm:rounded-2xl p-4 sm:p-6 lg:p-8 xl:p-12">
-          <div className="max-w-3xl mx-auto">
-            <div className="text-center mb-8">
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-2 sm:mb-3 text-slate-900 dark:text-white">
-                Application Form
-              </h2>
-              <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base">
-                We&apos;ll need a few details to get you started!
-              </p>
-            </div>
-
-            <StepIndicator currentStep={currentStep} totalSteps={totalSteps} />
-            <ProgressBar currentStep={currentStep} totalSteps={totalSteps} />
-
-            <div className="space-y-6">{renderStepContent()}</div>
-          </div>
-        </div>
-      </BackgroundContainer>
-    </section>
+    <BackgroundContainer>
+      <div className="mx-auto max-w-3xl rounded-2xl border border-line bg-card p-6 md:p-10">
+        {renderStepContent()}
+      </div>
+    </BackgroundContainer>
   );
 };
 

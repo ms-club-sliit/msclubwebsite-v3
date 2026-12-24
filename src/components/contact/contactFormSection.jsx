@@ -1,186 +1,195 @@
 "use client";
 import React, { useState, useRef, useEffect } from "react";
 import { submitContactForm } from "@/apis";
-import { contactSchema } from "@/types/contactUs/index"
+import { contactSchema } from "@/types/contactUs/index";
 
 const ContactForm = () => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [success, setSuccess] = useState("");
+  const [errors, setErrors] = useState({}); //for feild validation
+  const [error, setError] = useState(""); //for API failures
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    message: "",
+  });
+  const successTimeout = useRef(null); //for timeout the sucessmessege
 
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [success, setSuccess] = useState("");
-    const [errors, setErrors] = useState({}); //for feild validation
-    const [error, setError] = useState(""); //for API failures
-    const [formData, setFormData] = useState({ name: "", email: "", message: "", });
-    const successTimeout = useRef(null); //for timeout the sucessmessege
+  // handling input changes
+  const handleChange = (e) => {
+    const { name, value } = e.target;
 
-    // handling input changes 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
 
-        setFormData((prev) => ({
-            ...prev,
-            [name]: value,
-        }));
+    setErrors((prev) => ({
+      ...prev,
+      [name]: "",
+    }));
+  };
 
-        setErrors((prev) => ({
-            ...prev,
-            [name]: "",
-        }));
+  // submit handler
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (isSubmitting) {
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+
+      const validatedData = await contactSchema.validate(formData, {
+        abortEarly: false,
+      });
+
+      const cleanData = {
+        name: validatedData.name.trim(),
+        email: validatedData.email.trim(),
+        message: validatedData.message.trim(),
+      };
+
+      await submitContactForm(cleanData);
+
+      setFormData({
+        name: "",
+        email: "",
+        message: "",
+      });
+
+      setSuccess("Message sent. Thanks for reaching out.");
+      setError("");
+      setErrors({});
+
+      successTimeout.current = setTimeout(() => {
+        setSuccess("");
+      }, 3000);
+    } catch (err) {
+      if (err.name === "ValidationError") {
+        const formErrors = {};
+
+        err.inner.forEach((e) => {
+          formErrors[e.path] = e.message;
+        });
+
+        setErrors(formErrors);
+        return;
+      }
+
+      console.error("Contact form error:", err);
+      setError("Failed to send message. Please try again.");
+      setSuccess("");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // clearing the timeout
+  useEffect(() => {
+    return () => {
+      if (successTimeout.current) {
+        clearTimeout(successTimeout.current);
+      }
     };
+  }, []);
 
-    // submit handler 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+  const fieldProps = (name) => ({
+    id: `contact-${name}`,
+    name,
+    value: formData[name],
+    onChange: handleChange,
+    className: "field",
+    "aria-invalid": errors[name] ? "true" : undefined,
+    "aria-describedby": errors[name] ? `contact-${name}-error` : undefined,
+  });
 
-        if (isSubmitting) {
-            return;
-        }
+  return (
+    <form onSubmit={handleSubmit} noValidate className="w-full space-y-5">
+      <div className="grid w-full grid-cols-1 gap-5 md:grid-cols-2">
+        {/* Name */}
+        <div>
+          <label htmlFor="contact-name" className="field-label">
+            Name
+          </label>
+          <input
+            type="text"
+            autoComplete="name"
+            placeholder="Your name"
+            {...fieldProps("name")}
+          />
+          {errors.name && (
+            <p id="contact-name-error" className="field-error">
+              {errors.name}
+            </p>
+          )}
+        </div>
 
-        try {
-            setIsSubmitting(true);
+        {/* Email */}
+        <div>
+          <label htmlFor="contact-email" className="field-label">
+            Email
+          </label>
+          <input
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            {...fieldProps("email")}
+          />
+          {errors.email && (
+            <p id="contact-email-error" className="field-error">
+              {errors.email}
+            </p>
+          )}
+        </div>
+      </div>
 
-            const validatedData = await contactSchema.validate(formData, {
-                abortEarly: false,
-            });
+      {/* Message */}
+      <div>
+        <label htmlFor="contact-message" className="field-label">
+          Message
+        </label>
+        <textarea
+          rows={7}
+          placeholder="Write your message"
+          {...fieldProps("message")}
+        />
+        {errors.message && (
+          <p id="contact-message-error" className="field-error">
+            {errors.message}
+          </p>
+        )}
+      </div>
 
-            const cleanData = {
-                name: validatedData.name.trim(),
-                email: validatedData.email.trim(),
-                message: validatedData.message.trim(),
-            };
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
+        <div aria-live="polite" className="text-sm">
+          {success && (
+            <p className="text-green-700 dark:text-green-400">{success}</p>
+          )}
+          {error && <p className="text-red-600 dark:text-red-400">{error}</p>}
+        </div>
 
-            await submitContactForm(cleanData);
-
-            setFormData({
-                name: "",
-                email: "",
-                message: "",
-            });
-
-            setSuccess("Message sent successfully!");
-            setError("");
-            setErrors({});
-
-            successTimeout.current = setTimeout(() => {
-                setSuccess("");
-            }, 3000);
-
-        } catch (err) {
-            if (err.name === "ValidationError") {
-                const formErrors = {};
-
-                err.inner.forEach((e) => {
-                    formErrors[e.path] = e.message;
-                });
-
-                setErrors(formErrors);
-                return;
-            }
-
-            console.error("Contact form error:", err);
-            setError("Failed to send message. Please try again.");
-            setSuccess("");
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
-
-    // clearing the timeout 
-    useEffect(() => {
-        return () => {
-            if (successTimeout.current) {
-                clearTimeout(successTimeout.current);
-            }
-        };
-    }, []);
-
-    return (
-        <>
-            <h2 className="text-2xl font-semibold mb-6 text-left text-slate-900 dark:text-white">
-                Contact Us
-            </h2>
-
-            <form onSubmit={handleSubmit} className="space-y-5 w-full">
-
-                <div className="space-y-5 w-full">
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-full">
-
-                        {/* Name */}
-                        <div>
-                            <label className="block text-sm mb-1 text-slate-700 dark:text-white">Name</label>
-                            <input
-                                type="text"
-                                name="name"
-                                value={formData.name}
-                                onChange={handleChange}
-                                placeholder="Your name"
-                                className="w-full px-4 py-3 bg-slate-100 dark:bg-gray-800 border text-slate-900 dark:text-white border-slate-300 dark:border-gray-600 placeholder-slate-400 dark:placeholder-slate-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            />
-                            {errors.name && <p className="text-red-400 text-sm">{errors.name}</p>}
-                        </div>
-
-                        {/* Email */}
-                        <div>
-                            <label className="block text-sm mb-1 text-slate-700 dark:text-white">Email</label>
-                            <input
-                                type="email"
-                                name="email"
-                                value={formData.email}
-                                onChange={handleChange}
-                                placeholder="you@example.com"
-                                className="w-full px-4 py-3 bg-slate-100 dark:bg-gray-800 border text-slate-900 dark:text-white border-slate-300 dark:border-gray-600 placeholder-slate-400 dark:placeholder-slate-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            />
-                            {errors.email && <p className="text-red-400 text-sm">{errors.email}</p>}
-                        </div>
-                    </div>
-                    {/* Message */}
-                    <div>
-                        <label className="block text-sm mb-1 text-slate-700 dark:text-white">Message</label>
-                        <textarea
-                            rows={8}
-                            name="message"
-                            value={formData.message}
-                            onChange={handleChange}
-                            placeholder="Write your message..."
-                            className="w-full px-4 py-3 bg-slate-100 dark:bg-gray-800 border text-slate-900 dark:text-white border-slate-300 dark:border-gray-600 placeholder-slate-400 dark:placeholder-slate-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                        />
-                        {errors.message && <p className="text-red-400 text-sm">{errors.message}</p>}
-                    </div>
-
-                    {/* Button */}
-                    <div className="flex flex-col items-end gap-2">
-
-                        <button
-                            type="submit"
-                            disabled={isSubmitting}
-                            className="w-48 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed text-white font-medium py-3 rounded-lg transition-all duration-300 active:scale-[0.98]"
-                        >
-                            {isSubmitting ? (
-                                <>
-                                    <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                                    Sending...
-                                </>
-                            ) : (
-                                "Send Message"
-                            )}
-                        </button>
-
-                        {success && (
-                            <p className="text-green-400 text-sm">{success}</p>
-
-                        )}
-
-                        {error && (
-                            <p className="text-red-400 text-sm">{error}</p>
-                        )}
-
-                    </div>
-
-                </div>
-
-            </form>
-        </>
-    );
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="btn btn-md btn-primary sm:w-44"
+        >
+          {isSubmitting ? (
+            <>
+              <span
+                className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+                aria-hidden="true"
+              ></span>
+              Sending
+            </>
+          ) : (
+            "Send message"
+          )}
+        </button>
+      </div>
+    </form>
+  );
 };
 
 export default ContactForm;

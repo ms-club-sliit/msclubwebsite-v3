@@ -8,11 +8,16 @@ import {
 } from "@/data/eventData";
 import EventCard from "./EventCard";
 import BackgroundContainer from "@/components/common/BackgroundContainer";
-import { Sparkles, History } from "lucide-react";
+
+const EASE = [0.22, 1, 0.36, 1];
+
+const TABS = [
+  { id: "current", label: "Current board" },
+  { id: "past", label: "Past boards" },
+];
 
 const EventSection = () => {
   const [activeTab, setActiveTab] = useState("current"); // 'current' or 'past'
-  const [direction, setDirection] = useState(0);
 
   const sortedEvents = sortEventsNewestFirst(workshopData);
   const currentEvents = sortedEvents.filter(
@@ -21,140 +26,96 @@ const EventSection = () => {
   const pastEvents = sortedEvents.filter(
     (event) => event.boardYear !== CURRENT_BOARD_YEAR,
   );
+  const events = activeTab === "current" ? currentEvents : pastEvents;
+  const counts = { current: currentEvents.length, past: pastEvents.length };
 
+  // Horizontal swipe switches tabs on touch screens
   const swipeConfidenceThreshold = 10000;
-  const swipePower = (offset, velocity) => {
-    return Math.abs(offset) * velocity;
-  };
-
-  const handleTabChange = (tab) => {
-    if (tab === activeTab) {
-      return;
-    }
-    setDirection(tab === "current" ? -1 : 1);
-    setActiveTab(tab);
-  };
-
-  const onDragEnd = (e, { offset, velocity }) => {
-    const swipe = swipePower(offset.x, velocity.x);
-
+  const onDragEnd = (_e, { offset, velocity }) => {
+    const swipe = Math.abs(offset.x) * velocity.x;
     if (swipe < -swipeConfidenceThreshold && activeTab === "current") {
-      handleTabChange("past");
+      setActiveTab("past");
     } else if (swipe > swipeConfidenceThreshold && activeTab === "past") {
-      handleTabChange("current");
+      setActiveTab("current");
     }
-  };
-
-  const variants = {
-    enter: (direction) => ({
-      x: direction > 0 ? 1000 : -1000,
-      opacity: 0,
-    }),
-    center: {
-      zIndex: 1,
-      x: 0,
-      opacity: 1,
-    },
-    exit: (direction) => ({
-      zIndex: 0,
-      x: direction < 0 ? 1000 : -1000,
-      opacity: 0,
-    }),
   };
 
   return (
     <BackgroundContainer>
-      {/* Tab Switcher - Visual Buttons */}
-      <div className="flex flex-col items-center mb-16">
-        <div className="bg-slate-200/60 dark:bg-gray-800/80 p-1.5 rounded-2xl border border-slate-300/60 dark:border-gray-700/50 backdrop-blur-xl flex relative mb-6">
-          <motion.div
-            className="absolute inset-y-1.5 rounded-xl bg-blue-600 shadow-[0_0_20px_rgba(37,99,235,0.4)]"
-            initial={false}
-            animate={{
-              x: activeTab === "current" ? 0 : "100%",
-              width: "50%",
-            }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          />
-          <button
-            onClick={() => handleTabChange("current")}
-            className={`relative z-10 px-6 sm:px-10 py-3 rounded-xl text-xs sm:text-sm font-bold tracking-wider uppercase transition-colors duration-300 flex items-center gap-2 ${activeTab === "current" ? "text-white" : "text-slate-600 dark:text-gray-400 hover:text-slate-800 dark:hover:text-gray-200"}`}
-          >
-            <Sparkles size={16} />
-            <span>Current Board</span>
-          </button>
-          <button
-            onClick={() => handleTabChange("past")}
-            className={`relative z-10 px-6 sm:px-10 py-3 rounded-xl text-xs sm:text-sm font-bold tracking-wider uppercase transition-colors duration-300 flex items-center gap-2 ${activeTab === "past" ? "text-white" : "text-slate-600 dark:text-gray-400 hover:text-slate-800 dark:hover:text-gray-200"}`}
-          >
-            <History size={16} />
-            <span>Legacy Archive</span>
-          </button>
+      <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          role="tablist"
+          aria-label="Events by board"
+          className="inline-flex self-start rounded-xl border border-line bg-raised p-1"
+        >
+          {TABS.map(({ id, label }) => {
+            const isActive = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveTab(id)}
+                className={`flex h-9 items-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors ${
+                  isActive
+                    ? "bg-card text-fg shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-line"
+                    : "text-fg-2 hover:text-fg"
+                }`}
+              >
+                {label}
+                <span className="font-mono text-xs tabular-nums text-fg-3">
+                  {counts[id]}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        <p className="text-slate-500 dark:text-gray-400 text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] text-center px-4">
+        <p className="text-sm text-fg-3">
           {activeTab === "current"
-            ? `Exploring current milestones by Board ${CURRENT_BOARD_YEAR}`
-            : "Browsing through our rich history of events"}
+            ? `Events run by board ${CURRENT_BOARD_YEAR}`
+            : "Events from earlier boards"}
         </p>
-        <div className="mt-4 flex gap-1 sm:hidden">
-          <div
-            className={`h-1 w-8 rounded-full ${activeTab === "current" ? "bg-blue-500" : "bg-slate-300 dark:bg-gray-700"}`}
-          />
-          <div
-            className={`h-1 w-8 rounded-full ${activeTab === "past" ? "bg-blue-500" : "bg-slate-300 dark:bg-gray-700"}`}
-          />
-        </div>
       </div>
 
-      {/* Swipable Content Area */}
-      <div className="relative min-h-[400px]">
-        <AnimatePresence initial={false} custom={direction} mode="popLayout">
-          <motion.div
-            key={activeTab}
-            custom={direction}
-            variants={variants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{
-              x: { type: "spring", stiffness: 300, damping: 30 },
-              opacity: { duration: 0.2 },
-            }}
-            drag="x"
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={1}
-            onDragEnd={onDragEnd}
-            className="w-full cursor-grab active:cursor-grabbing"
-            style={{ touchAction: "none" }}
-          >
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pb-10">
-              {(activeTab === "current" ? currentEvents : pastEvents).map(
-                (event) => (
-                  <EventCard
-                    key={event.id}
-                    imageSrc={event.imageSrc}
-                    altText={event.altText || event.title}
-                    title={event.title}
-                    description={event.description}
-                    badgeText={event.badgeText}
-                    boardYear={event.boardYear}
-                    date={event.date}
-                    imagePosition={event.imagePosition}
-                  />
-                ),
-              )}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3, ease: EASE }}
+          drag="x"
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.2}
+          onDragEnd={onDragEnd}
+          style={{ touchAction: "pan-y" }}
+        >
+          {events.length > 0 ? (
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {events.map((event) => (
+                <EventCard
+                  key={event.id}
+                  imageSrc={event.imageSrc}
+                  altText={event.altText || event.title}
+                  title={event.title}
+                  description={event.description}
+                  boardYear={event.boardYear}
+                  date={event.date}
+                  imagePosition={event.imagePosition}
+                />
+              ))}
             </div>
-          </motion.div>
-        </AnimatePresence>
-      </div>
+          ) : (
+            <p className="py-16 text-center text-fg-3">No events to show yet</p>
+          )}
+        </motion.div>
+      </AnimatePresence>
 
-      {/* Swipe Hint for mobile */}
-      <div className="mt-8 text-center sm:hidden">
-        <p className="text-slate-500 dark:text-gray-600 text-[10px] animate-pulse">
-          Swipe left or right to switch boards
-        </p>
-      </div>
+      <p className="mt-8 text-center text-[13px] text-fg-3 sm:hidden">
+        Swipe left or right to switch boards
+      </p>
     </BackgroundContainer>
   );
 };

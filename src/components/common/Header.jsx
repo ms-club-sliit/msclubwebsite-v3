@@ -4,176 +4,138 @@ import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
+import { JOIN_FORM_URL } from "@/constants/generalConstants";
+
+const NAV_LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/blogs", label: "Blogs" },
+  { href: "/events", label: "Events" },
+  { href: "/contact", label: "Contact" },
+];
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
 
-  const navLinkClass = (path) =>
-    `text-slate-700 dark:text-white transition ${
-      pathname === path
-        ? "border-b-2 border-blue-600 dark:border-blue-400"
-        : "hover:text-blue-600 dark:hover:text-blue-400"
-    }`;
-
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-  };
+  const closeMenu = () => setIsMenuOpen(false);
 
   return (
-    <header className="relative py-4 px-6 md:px-12 bg-white dark:bg-gray-900 shadow-md dark:shadow-md border-b border-slate-200 dark:border-gray-700">
-      <div className="flex items-center">
-        <div className="flex items-center mr-auto">
+    <header className="sticky top-0 z-30 border-b border-line bg-page/90 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-site items-center px-6 md:px-8">
+        <Link
+          href="/"
+          className="mr-auto flex items-center"
+          aria-label="MS Club of SLIIT home"
+        >
           <Image
             src="/ms_club_logo_light.png"
             alt="MS Club SLIIT Logo"
             width={40}
             height={40}
-            className="w-auto h-10 filter-none"
-            style={{ filter: "none" }}
+            className="h-9 w-auto"
             unoptimized
           />
-        </div>
+        </Link>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center space-x-8 mr-8">
-          <Link href="/" className={navLinkClass("/")}>
-            Home
-          </Link>
-          <Link href="/about" className={navLinkClass("/about")}>
-            About
-          </Link>
-          <Link href="/blogs" className={navLinkClass("/blogs")}>
-            Blogs
-          </Link>
-          <Link href="/events" className={navLinkClass("/events")}>
-            Events
-          </Link>
-          <Link href="/contact" className={navLinkClass("/contact")}>
-            Contact
-          </Link>
+        {/* Desktop navigation */}
+        <nav className="mr-4 hidden items-center gap-1 md:flex">
+          {NAV_LINKS.map(({ href, label }) => {
+            const isActive = pathname === href;
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={isActive ? "page" : undefined}
+                className={`rounded-lg px-3 py-2 text-[15px] transition-colors ${
+                  isActive
+                    ? "text-fg"
+                    : "text-fg-2 hover:bg-raised hover:text-fg"
+                }`}
+              >
+                <span
+                  className={
+                    isActive
+                      ? "underline decoration-accent decoration-2 underline-offset-[10px]"
+                      : undefined
+                  }
+                >
+                  {label}
+                </span>
+              </Link>
+            );
+          })}
         </nav>
 
-        {/* Desktop Theme Toggle */}
-        <div className="mr-4">
+        <div className="mr-3 hidden md:block">
           <ThemeToggle />
         </div>
 
-        {/* Desktop Join Us Button */}
         <Link
           // href="/join-us"
-          href="https://forms.cloud.microsoft/r/8hQ5ej4DuB"
+          href={JOIN_FORM_URL}
           target="_blank" // remove this when join-us page is fixed
-          className="hidden md:block bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm transition"
+          className="btn btn-sm btn-primary hidden md:inline-flex"
         >
           Join Us
         </Link>
 
-        {/* Mobile Hamburger Button */}
+        {/* Mobile menu button */}
         <button
-          onClick={toggleMenu}
-          className="md:hidden flex flex-col items-center justify-center w-8 h-8 ml-auto"
-          aria-label="Toggle menu"
+          type="button"
+          onClick={() => setIsMenuOpen((open) => !open)}
+          className="-mr-2 inline-flex h-10 w-10 items-center justify-center rounded-lg text-fg transition-colors hover:bg-raised md:hidden"
+          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={isMenuOpen}
         >
-          <span
-            className={`block w-6 h-0.5 bg-slate-700 dark:bg-white transition-all duration-300 ease-in-out ${
-              isMenuOpen ? "rotate-45 translate-y-1.5" : "mb-1"
-            }`}
-          ></span>
-          <span
-            className={`block w-6 h-0.5 bg-slate-700 dark:bg-white transition-all duration-300 ease-in-out ${
-              isMenuOpen ? "opacity-0" : "mb-1"
-            }`}
-          ></span>
-          <span
-            className={`block w-6 h-0.5 bg-slate-700 dark:bg-white transition-all duration-300 ease-in-out ${
-              isMenuOpen ? "-rotate-45 -translate-y-1.5" : ""
-            }`}
-          ></span>
+          {isMenuOpen ? (
+            <X size={20} strokeWidth={1.5} />
+          ) : (
+            <Menu size={20} strokeWidth={1.5} />
+          )}
         </button>
       </div>
 
-      {/* Mobile Menu Dropdown */}
+      {/* Mobile menu */}
       <div
-        className={`absolute md:hidden left-0 right-0 border-t border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-900 z-20 transition-all duration-300 ease-in-out ${
+        className={`absolute inset-x-0 top-full border-b border-line bg-page transition-[opacity,transform] duration-200 md:hidden ${
           isMenuOpen
-            ? "opacity-100 translate-y-0 pointer-events-auto"
-            : "opacity-0 -translate-y-4 pointer-events-none"
+            ? "pointer-events-auto translate-y-0 opacity-100"
+            : "pointer-events-none -translate-y-2 opacity-0"
         }`}
-        style={{ top: "100%" }}
       >
-        <nav className="px-6 py-3 space-y-1">
-          <Link
-            href="/"
-            className={`block text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-gray-800 transition-all py-3 px-4 rounded-lg ${
-              pathname === "/"
-                ? "bg-slate-100 dark:bg-gray-800 text-blue-600 dark:text-blue-400"
-                : ""
-            }`}
-            onClick={() => setIsMenuOpen(false)}
-          >
-            Home
-          </Link>
-          <Link
-            href="/about"
-            className={`block text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-gray-800 transition-all py-3 px-4 rounded-lg ${
-              pathname === "/about"
-                ? "bg-slate-100 dark:bg-gray-800 text-blue-600 dark:text-blue-400"
-                : ""
-            }`}
-            onClick={() => setIsMenuOpen(false)}
-          >
-            About
-          </Link>
-          <Link
-            href="/blogs"
-            className={`block text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-gray-800 transition-all py-3 px-4 rounded-lg ${
-              pathname === "/blogs"
-                ? "bg-slate-100 dark:bg-gray-800 text-blue-600 dark:text-blue-400"
-                : ""
-            }`}
-            onClick={() => setIsMenuOpen(false)}
-          >
-            Blogs
-          </Link>
-          <Link
-            href="/events"
-            className={`block text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-gray-800 transition-all py-3 px-4 rounded-lg ${
-              pathname === "/events"
-                ? "bg-slate-100 dark:bg-gray-800 text-blue-600 dark:text-blue-400"
-                : ""
-            }`}
-            onClick={() => setIsMenuOpen(false)}
-          >
-            Events
-          </Link>
-          <Link
-            href="/contact"
-            className={`block text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-gray-800 transition-all py-3 px-4 rounded-lg ${
-              pathname === "/contact"
-                ? "bg-slate-100 dark:bg-gray-800 text-blue-600 dark:text-blue-400"
-                : ""
-            }`}
-            onClick={() => setIsMenuOpen(false)}
-          >
-            Contact
-          </Link>
+        <nav className="flex flex-col gap-1 px-4 py-3">
+          {NAV_LINKS.map(({ href, label }) => {
+            const isActive = pathname === href;
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={closeMenu}
+                aria-current={isActive ? "page" : undefined}
+                className={`flex h-11 items-center rounded-lg px-3 text-[15px] transition-colors ${
+                  isActive
+                    ? "bg-raised text-fg"
+                    : "text-fg-2 hover:bg-raised hover:text-fg"
+                }`}
+              >
+                {label}
+              </Link>
+            );
+          })}
 
-          {/* Mobile Theme Toggle */}
-          <div className="pt-3">
+          <div className="mt-2 border-t border-line pt-2">
             <ThemeToggle mobile />
           </div>
 
-          {/* Mobile Join Us Button */}
-          <div className="pt-3">
-            <Link
-              href="/join-us"
-              className="block bg-blue-600 hover:bg-blue-700 text-white text-center px-6 py-3 rounded-lg text-base font-medium transition-all"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Join Us
-            </Link>
-          </div>
+          <Link
+            href="/join-us"
+            onClick={closeMenu}
+            className="btn btn-md btn-primary mt-2 w-full"
+          >
+            Join Us
+          </Link>
         </nav>
       </div>
     </header>

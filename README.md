@@ -26,21 +26,27 @@ npm install
 
 ```
 
-3. Run the development server:
+3. Create your env file and fill in the backend and blog feed URLs (ask a maintainer for the values):
+
+```bash
+cp sample.env .env
+```
+
+4. Run the development server:
 
 ```bash
 npm run dev
 
 ```
 
-4. Open [http://localhost:3000](http://localhost:3000) in your browser to see the application.
+5. Open [http://localhost:3000](http://localhost:3000) in your browser to see the application.
 
 ## 📁 Project Structure
 
 ```
 msclubwebsite-v3/
 ├── src/
-│   ├── api/           # API calls using Axios
+│   ├── apis/          # API calls using Axios
 │   ├── components/    # Reusable React components
 │   ├── data/          # Static JSON data files
 │   ├── app/           # Next.js App Router pages
@@ -52,7 +58,7 @@ msclubwebsite-v3/
 
 ### Key Directories
 
-#### `src/api/`
+#### `src/apis/`
 
 Contains all API-related functions using Axios for HTTP requests.
 
@@ -63,7 +69,7 @@ Contains all API-related functions using Axios for HTTP requests.
 Example structure:
 
 ```
-src/api/
+src/apis/
 ├── auth.js
 ├── events.js
 ├── members.js
@@ -165,7 +171,7 @@ export default function AboutUs() {
 ### Example API Function
 
 ```javascript
-// src/api/events.js
+// src/apis/events.js
 import axios from "axios";
 
 const API_BASE_URL =
@@ -239,7 +245,7 @@ export default EventCard;
 - `npm run build` - Build for production
 - `npm run start` - Start production server
 - `npm run lint` - Run ESLint
-- `npm run lint:fix` - Fix ESLint errors automatically
+- `npx prettier --write <files>` - Format files (also runs automatically on commit via Husky + lint-staged)
 
 ## 🌟 Best Practices
 
@@ -260,27 +266,13 @@ export default EventCard;
 
 ## 🤝 Contributing
 
-1. Switch to the dev branch: `git checkout dev`
-2. Pull the latest changes: `git pull origin dev`
-3. Make your changes following the guidelines above
-4. **Build and check for errors**:
-   ```bash
-   npm run build
-   npm run lint
-   ```
-   - Fix any build errors or linting issues before proceeding
-   - Ensure the build completes successfully without warnings
-5. Test your changes thoroughly in development mode: `npm run dev`
-6. Add your changes: `git add .`
-7. Commit your changes: `git commit -m "Add your feature description"`
-8. Push to dev branch: `git push origin dev`
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for the full workflow. In short: branch from `main`, keep the change focused, make sure `npm run build` and `npm run lint` pass (CI runs both), and open a pull request to `main`.
 
-**Important**:
+More docs:
 
-- All development work should be pushed directly to the `dev` branch
-- Always pull the latest changes before starting work to avoid conflicts
-- **Never push code that fails to build or has linting errors**
-- Test your changes locally before pushing
+- [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md): how the code is structured, data flow, theming, known quirks
+- [docs/CONTENT_GUIDE.md](./docs/CONTENT_GUIDE.md): updating events, board members, hero slides and images
+- [CLAUDE.md](./CLAUDE.md): project guide for Claude Code (also a useful quick reference)
 
 ## 📚 Additional Resources
 

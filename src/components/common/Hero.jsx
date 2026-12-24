@@ -4,221 +4,178 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import slidesData from "@/data/heroSlides.json";
+import { JOIN_FORM_URL } from "@/constants/generalConstants";
+
+const EASE = [0.22, 1, 0.36, 1];
 
 const Hero = ({
-  title = "MS CLUB OF SLIIT",
-  paragraph = "A MLSA driven student community aiming to bridge the skill gap between an Undergraduate and an Industry Professional.",
+  title = "MS Club of SLIIT",
+  paragraph = "A volunteer-run student community at SLIIT, bridging the skill gap between undergraduates and industry professionals since 2018.",
+  stamp,
   button1Text = "Join the Club",
-  // button1Link = "/join-us", // uncomment this line when join-us page is fixed.
+  button1Link = JOIN_FORM_URL,
+  button1Target,
   button2Text = "Explore Events",
   button2Link = "/events",
   showSecondButton = true,
-  button2Target = "_self",
+  button2Target,
+  compact = false,
 }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const slides = slidesData;
 
-  // Auto-slide effect
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [slides.length]);
+  const goToSlide = (index) =>
+    setCurrentSlide((index + slides.length) % slides.length);
 
-  const currentBackground = slides[currentSlide]?.background;
+  // Auto-advance the photo scene; keyed on currentSlide so any manual
+  // navigation restarts the countdown instead of flipping right after a click.
+  useEffect(() => {
+    if (slides.length < 2) {
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      setCurrentSlide((prev) => (prev + 1) % slides.length);
+    }, 6000);
+    return () => clearTimeout(timer);
+  }, [currentSlide, slides.length]);
+
+  const formatIndex = (n) => String(n).padStart(2, "0");
+
+  // External links open in a new tab unless a target is passed explicitly;
+  // internal routes and same-page anchors (e.g. "#social-media") stay in this tab.
+  const linkProps = (href, target) => {
+    const resolvedTarget =
+      target ?? (/^https?:\/\//.test(href) ? "_blank" : undefined);
+    return {
+      href,
+      target: resolvedTarget,
+      rel: resolvedTarget === "_blank" ? "noopener noreferrer" : undefined,
+    };
+  };
 
   return (
-    <section className="relative h-screen py-8 md:py-section-y px-6 md:px-section-x lg:px-12 text-white flex flex-col md:flex-row items-center justify-center md:justify-between overflow-hidden mb-16">
-      {/* Background Image */}
-      <div className="absolute inset-0">
-        {currentBackground && (
+    <section
+      className={`relative isolate flex overflow-hidden bg-deep text-white ${
+        compact
+          ? "min-h-[440px] md:min-h-[520px]"
+          : "min-h-[max(560px,calc(100svh-4rem))]"
+      }`}
+    >
+      {/* Photo scene: every slide stacked, crossfaded with opacity */}
+      <div className="absolute inset-0 -z-10" aria-hidden="true">
+        {slides.map((slide, index) => (
           <Image
-            key={currentSlide}
-            src={currentBackground}
-            alt="Background"
+            key={slide.id}
+            src={slide.background}
+            alt=""
             fill
-            style={{ objectFit: "cover" }}
-            className="opacity-90 transition-opacity duration-1000"
-            priority
+            sizes="100vw"
+            priority={index === 0}
+            className={`object-cover transition-opacity duration-1000 ${
+              index === currentSlide ? "opacity-100" : "opacity-0"
+            }`}
           />
-        )}
-        <div className="absolute inset-0 bg-[#0f1c2e]/80" />
+        ))}
+        {/* Neutral scrim: darkest behind the text, lighter toward the photo's subject */}
+        <div className="absolute inset-0 bg-[#07080d]/75 md:hidden" />
+        <div className="absolute inset-0 hidden bg-gradient-to-r from-[#07080d]/90 via-[#07080d]/65 to-[#07080d]/25 md:block" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#07080d]/70 to-transparent" />
       </div>
 
-      {/* Left Text Content */}
-      <div className="relative z-10 w-full md:w-1/2 text-center md:text-left px-2 md:px-0 md:pl-16 lg:pl-24 xl:pl-32">
-        <div className="relative">
-          <h1 className="mb-4 text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl font-extrabold leading-tight tracking-tight">
-            <span className="text-white">{title}</span>
+      <div className="mx-auto flex w-full max-w-site flex-col px-6 md:px-8">
+        <motion.div
+          className={`max-w-2xl ${compact ? "py-20 md:py-24" : "py-24 md:py-32"} my-auto`}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: EASE }}
+        >
+          {stamp && (
+            <p className="mb-5 font-mono text-[13px] tabular-nums text-white/70">
+              {stamp}
+            </p>
+          )}
+
+          <h1
+            className={`font-medium leading-[1.05] tracking-[-0.03em] text-white ${
+              compact ? "text-4xl md:text-6xl" : "text-[2.75rem] md:text-7xl"
+            }`}
+          >
+            {title}
           </h1>
 
-          <motion.p
-            className="max-w-md md:max-w-lg lg:max-w-xl xl:max-w-2xl mx-auto md:mx-0 mb-6 text-sm sm:text-base md:text-base lg:text-lg xl:text-xl 2xl:text-2xl leading-relaxed text-gray-300"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, ease: "easeOut", delay: 0.5 }}
-          >
+          <p className="mt-6 max-w-xl text-lg leading-[1.6] text-white/75 md:text-xl md:leading-[1.55]">
             {paragraph}
-          </motion.p>
+          </p>
 
-          <motion.div
-            className="flex flex-col sm:flex-row gap-3 lg:gap-4 justify-center md:justify-start"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, ease: "easeOut", delay: 0.8 }}
-          >
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <Link
-              href="https://forms.cloud.microsoft/r/8hQ5ej4DuB"
-              target="_blank"
-              className="w-full sm:w-auto"
+              {...linkProps(button1Link, button1Target)}
+              className="btn btn-lg btn-primary focus-visible:ring-offset-[#07080d]"
             >
-              <button className="w-full sm:w-auto px-8 py-3.5 text-sm md:text-base lg:text-lg xl:text-xl font-semibold text-white transition-all duration-300 bg-blue-600 rounded-lg hover:bg-blue-700 hover:scale-105 md:px-8 md:py-3 lg:px-10 lg:py-4 xl:px-12 xl:py-5">
-                {button1Text}
-              </button>
+              {button1Text}
             </Link>
 
             {showSecondButton && (
               <Link
-                href={button2Link}
-                target={button2Target}
-                rel={
-                  button2Target === "_blank" ? "noopener noreferrer" : undefined
-                }
-                className="w-full sm:w-auto"
+                {...linkProps(button2Link, button2Target)}
+                className="btn btn-lg border border-white/15 bg-white/10 text-white backdrop-blur-sm hover:bg-white/15 focus-visible:ring-offset-[#07080d]"
               >
-                <button className="w-full sm:w-auto px-8 py-3.5 text-sm md:text-base lg:text-lg xl:text-xl font-semibold text-white transition-all duration-300 border border-gray-500 rounded-lg hover:border-gray-300 hover:bg-white/10 md:px-8 md:py-3 lg:px-10 lg:py-4 xl:px-12 xl:py-5">
-                  {button2Text}
-                </button>
+                {button2Text}
               </Link>
             )}
-          </motion.div>
-        </div>
-      </div>
-
-      {/* Right Side - Custom Shape Image Slider (Hidden on Mobile) */}
-      <div className="relative z-10 hidden md:flex justify-center items-center md:w-1/2 mt-10 md:mt-0">
-        <motion.div
-          className="relative w-full max-w-[550px] lg:max-w-[650px] xl:max-w-[750px] 2xl:max-w-[900px] h-[300px] md:h-[420px] lg:h-[500px] xl:h-[580px] 2xl:h-[660px]"
-          initial={{ opacity: 0, x: 100 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 1, ease: "easeOut", delay: 0.3 }}
-        >
-          {/* Custom Shape Images Container */}
-          <div className="relative w-full h-full flex items-end justify-center gap-2 md:gap-6 lg:gap-8 xl:gap-10">
-            {/* First Image - sharp top-right corner */}
-            <motion.div
-              className="relative w-[162px] h-[253px] lg:w-[190px] lg:h-[295px] xl:w-[220px] xl:h-[340px] 2xl:w-[260px] 2xl:h-[400px] mb-0"
-              animate={{
-                y: [0, -12, -8, 0],
-                x: [0, 4, -4, 0],
-                rotate: [0, 1, -1, 0],
-              }}
-              transition={{
-                duration: 8,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-            >
-              <motion.div
-                className="absolute inset-0 rounded-tl-[95px] lg:rounded-tl-[111px] xl:rounded-tl-[129px] 2xl:rounded-tl-[152px] rounded-tr-none rounded-br-[110px] lg:rounded-br-[129px] xl:rounded-br-[150px] 2xl:rounded-br-[176px] rounded-bl-[110px] lg:rounded-bl-[129px] xl:rounded-bl-[150px] 2xl:rounded-bl-[176px] bg-gradient-to-br from-blue-500/30 to-purple-500/30 blur-2xl"
-                animate={{
-                  opacity: [0.3, 0.5, 0.3],
-                  scale: [1, 1.05, 1],
-                }}
-                transition={{
-                  duration: 3,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-              />
-              <div className="relative w-full h-full rounded-tl-[68.5px] lg:rounded-tl-[80px] xl:rounded-tl-[93px] 2xl:rounded-tl-[110px] rounded-tr-none rounded-br-[82px] lg:rounded-br-[96px] xl:rounded-br-[112px] 2xl:rounded-br-[131px] rounded-bl-[82px] lg:rounded-bl-[96px] xl:rounded-bl-[112px] 2xl:rounded-bl-[131px] overflow-hidden shadow-2xl">
-                {currentBackground && (
-                  <Image
-                    src={currentBackground}
-                    alt="Hero background 1"
-                    fill
-                    style={{ objectFit: "cover" }}
-                    className="transition-all duration-1000"
-                    priority
-                  />
-                )}
-              </div>
-            </motion.div>
-
-            {/* Second Image - sharp bottom-left corner, positioned higher */}
-            <motion.div
-              className="relative w-[175px] h-[314px] lg:w-[205px] lg:h-[365px] xl:w-[240px] xl:h-[425px] 2xl:w-[285px] 2xl:h-[500px] mb-16 lg:mb-20 xl:mb-24 2xl:mb-28"
-              animate={{
-                y: [0, -10, -15, 0],
-                x: [0, -4, 4, 0],
-                rotate: [0, -1, 1, 0],
-              }}
-              transition={{
-                duration: 9,
-                repeat: Infinity,
-                ease: "easeInOut",
-                delay: 0.5,
-              }}
-            >
-              <motion.div
-                className="absolute inset-0 rounded-tl-[115px] lg:rounded-tl-[134px] xl:rounded-tl-[158px] 2xl:rounded-tl-[188px] rounded-tr-[110px] lg:rounded-tr-[129px] xl:rounded-tr-[150px] 2xl:rounded-tr-[179px] rounded-br-[110px] lg:rounded-br-[129px] xl:rounded-br-[150px] 2xl:rounded-br-[179px] rounded-bl-none bg-gradient-to-br from-cyan-500/30 to-blue-500/30 blur-2xl"
-                animate={{
-                  opacity: [0.25, 0.45, 0.25],
-                  scale: [1, 1.03, 1],
-                }}
-                transition={{
-                  duration: 4,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-              />
-              <div className="relative w-full h-full rounded-tl-[87.5px] lg:rounded-tl-[102px] xl:rounded-tl-[120px] 2xl:rounded-tl-[143px] rounded-tr-[82px] lg:rounded-tr-[96px] xl:rounded-tr-[112px] 2xl:rounded-tr-[134px] rounded-br-[82px] lg:rounded-br-[96px] xl:rounded-br-[112px] 2xl:rounded-br-[134px] rounded-bl-none overflow-hidden shadow-2xl">
-                {currentBackground && (
-                  <Image
-                    src={currentBackground}
-                    alt="Hero background 2"
-                    fill
-                    style={{ objectFit: "cover" }}
-                    className="transition-all duration-1000"
-                    priority
-                  />
-                )}
-              </div>
-            </motion.div>
           </div>
         </motion.div>
-      </div>
 
-      {/* Slider Dots Indicator with Framer Motion */}
-      <div className="absolute bottom-8 md:bottom-10 left-1/2 transform -translate-x-1/2 z-20 hidden md:flex items-center gap-2">
-        {slides.map((_, index) => (
-          <motion.button
-            key={index}
-            onClick={() => setCurrentSlide(index)}
-            className={`h-1.5 rounded-full flex-shrink-0 ${
-              currentSlide === index
-                ? "bg-blue-500 shadow-md shadow-blue-500/50"
-                : "bg-gray-400 opacity-60"
-            }`}
-            initial={false}
-            animate={{
-              width: currentSlide === index ? 24 : 6,
-              opacity: currentSlide === index ? 1 : 0.6,
-              scale: currentSlide === index ? 1 : 0.9,
-            }}
-            whileHover={{
-              opacity: 1,
-              scale: 1.1,
-            }}
-            transition={{
-              duration: 0.3,
-              ease: "easeInOut",
-            }}
-            aria-label={`Go to slide ${index + 1}`}
-          />
-        ))}
+        {/* Slide controls, aligned with the text column */}
+        {slides.length > 1 && (
+          <div className="mb-8 flex items-center gap-4 md:mb-10">
+            <div className="flex items-center gap-2">
+              {[
+                {
+                  label: "Previous photo",
+                  Icon: ChevronLeft,
+                  step: -1,
+                },
+                { label: "Next photo", Icon: ChevronRight, step: 1 },
+              ].map(({ label, Icon, step }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => goToSlide(currentSlide + step)}
+                  aria-label={label}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/80 backdrop-blur-sm transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                >
+                  <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+            <span className="font-mono text-xs tabular-nums text-white/60">
+              {formatIndex(currentSlide + 1)} / {formatIndex(slides.length)}
+            </span>
+            <div className="flex items-center">
+              {slides.map((slide, index) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  onClick={() => goToSlide(index)}
+                  aria-label={`Show photo ${index + 1}`}
+                  aria-current={index === currentSlide}
+                  className="group flex h-8 items-center px-1"
+                >
+                  <span
+                    className={`block h-0.5 w-6 rounded-full transition-colors ${
+                      index === currentSlide
+                        ? "bg-white"
+                        : "bg-white/30 group-hover:bg-white/60"
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

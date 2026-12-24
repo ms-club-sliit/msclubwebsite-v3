@@ -1,47 +1,48 @@
 import Footer from "@/components/common/Footer";
 import Header from "@/components/common/Header";
 import Hero from "@/components/common/Hero";
-import {FaFacebookF,FaInstagram,FaLinkedinIn,FaGithub,} from "react-icons/fa";
+import {
+  FaFacebookF,
+  FaInstagram,
+  FaLinkedinIn,
+  FaGithub,
+} from "react-icons/fa";
+import { Plus } from "lucide-react";
 import BackgroundContainer from "@/components/common/BackgroundContainer";
 import { SOCIAL_LINKS } from "@/constants/generalConstants";
 import ContactForm from "@/components/contact/contactFormSection";
 
+export const metadata = {
+  title: "Contact",
+  description:
+    "Follow MS Club of SLIIT on social media, read answers to common questions, or send the club a message.",
+};
+
+// Handles match the URLs in SOCIAL_LINKS
 const socialItems = [
   {
     name: "Facebook",
-    handle: "@msclubofficial",
+    handle: "msclubsliit",
     icon: FaFacebookF,
     href: SOCIAL_LINKS.FACEBOOK,
-    iconClass: "text-blue-600 dark:text-blue-400",
-    hoverClass:
-      "hover:border-blue-300 hover:shadow-blue-100 dark:hover:border-blue-500/40",
   },
   {
     name: "Instagram",
-    handle: "@msclubofficial",
+    handle: "@msclub.sliit",
     icon: FaInstagram,
     href: SOCIAL_LINKS.INSTAGRAM,
-    iconClass: "text-pink-500 dark:text-pink-400",
-    hoverClass:
-      "hover:border-pink-300 hover:shadow-pink-100 dark:hover:border-pink-500/40",
   },
   {
     name: "LinkedIn",
-    handle: "@msclubofficial",
+    handle: "msclubsliit",
     icon: FaLinkedinIn,
     href: SOCIAL_LINKS.LINKEDIN,
-    iconClass: "text-sky-600 dark:text-sky-400",
-    hoverClass:
-      "hover:border-sky-300 hover:shadow-sky-100 dark:hover:border-sky-500/40",
   },
   {
     name: "GitHub",
-    handle: "@msclubofficial",
+    handle: "ms-club-sliit",
     icon: FaGithub,
     href: SOCIAL_LINKS.GITHUB,
-    iconClass: "text-slate-700 dark:text-slate-200",
-    hoverClass:
-      "hover:border-slate-300 hover:shadow-slate-100 dark:hover:border-slate-500/40",
   },
 ];
 
@@ -88,110 +89,96 @@ const faqs = [
   },
 ];
 
+const SectionHeading = ({ id, title, text }) => (
+  <div id={id} className="mb-8 max-w-xl scroll-mt-24">
+    <h2 className="text-3xl font-medium tracking-[-0.02em] text-fg md:text-4xl">
+      {title}
+    </h2>
+    {text && (
+      <p className="mt-3 text-[15px] leading-relaxed text-fg-2">{text}</p>
+    )}
+  </div>
+);
+
 export default function ContactPage() {
   return (
     <>
       <Header />
 
       <Hero
-        title="Let's Connect"
+        compact
+        title="Let’s connect"
         paragraph="Stay updated with our latest events, projects and announcements by following us."
-        button1Text="Follow us on Social Media"
+        button1Text="Follow us on social media"
         button1Link="#social-media"
         showSecondButton={true}
-        button2Text="Subscribe on Youtube"
+        button2Text="Subscribe on YouTube"
         button2Link={SOCIAL_LINKS.YOUTUBE}
         button2Target="_blank"
       />
 
-      <section
-        id="social-media"
-        className="relative min-h-screen overflow-x-hidden bg-slate-50 dark:bg-[#0f172a] px-4 py-14 transition-colors duration-300"
-      >
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-10 left-10 h-72 w-72 rounded-full bg-blue-100/70 blur-3xl dark:bg-blue-900/10" />
-          <div className="absolute top-32 right-10 h-80 w-80 rounded-full bg-indigo-100/70 blur-3xl dark:bg-indigo-900/10" />
-        </div>
-
+      <main id="social-media" className="scroll-mt-16">
         <BackgroundContainer>
-          <div className="relative z-10 mx-auto max-w-6xl">
-            <div className="mb-14 text-center">
-              <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400">
-                Connect With Us
-              </p>
-              <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
-                Follow us on social platforms
-              </h2>
-              <p className="mx-auto mt-4 max-w-2xl text-sm md:text-base text-slate-600 dark:text-slate-300">
-                Stay in touch with our latest updates, projects, events, and
-                opportunities through our official social channels.
-              </p>
-            </div>
+          {/* Social channels */}
+          <SectionHeading
+            title="Follow us"
+            text="Updates on projects, events and opportunities, through our official channels"
+          />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {socialItems.map(({ name, handle, icon: Icon, href }) => (
+              <a
+                key={name}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-4 rounded-xl border border-line bg-card p-4 transition-colors hover:border-line-strong"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-raised text-fg-2 transition-colors group-hover:text-fg">
+                  <Icon size={18} aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[15px] font-medium text-fg">
+                    {name}
+                  </span>
+                  <span className="block truncate font-mono text-xs text-fg-3">
+                    {handle}
+                  </span>
+                </span>
+              </a>
+            ))}
+          </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 md:gap-6 max-w-3xl mx-auto">
-              {socialItems.map((item) => {
-                const Icon = item.icon;
-
-                return (
-                  <a
-                    key={item.name}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`group flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white/75 px-5 py-5 backdrop-blur-xl shadow-[0_10px_30px_rgba(15,23,42,0.06)] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-slate-700/60 dark:bg-slate-900/60 dark:hover:bg-slate-800/80 ${item.hoverClass}`}
-                  >
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800">
-                      <Icon className={`text-2xl ${item.iconClass}`} />
-                    </div>
-
-                    <div>
-                      <div className="font-semibold text-base text-slate-900 dark:text-white">
-                        {item.name}
-                      </div>
-                      <div className="text-sm text-slate-500 dark:text-slate-400">
-                        {item.handle}
-                      </div>
-                    </div>
-                  </a>
-                );
-              })}
-            </div>
-
-            <div
+          {/* FAQ */}
+          <div className="mt-24 grid gap-10 lg:grid-cols-[4fr_8fr] lg:gap-16">
+            <SectionHeading
               id="faq"
-              className="text-center mt-24 md:mt-28 relative z-10 px-4 md:px-0"
-            >
-              <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400">
-                FAQ
-              </p>
-              <h2 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-4">
-                Frequently Asked Questions
-              </h2>
-              <p className="text-sm md:text-base text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
-                Find quick answers to common questions about our club
-              </p>
-            </div>
+              title="Frequently asked questions"
+              text="Quick answers to common questions about the club"
+            />
 
-            <div className="mt-10 space-y-4 relative z-10 max-w-4xl mx-auto pb-10">
-              {faqs.map((faq, index) => (
+            <div className="border-t border-line">
+              {faqs.map((faq) => (
                 <details
-                  key={index}
-                  className="group rounded-2xl border border-slate-200/80 bg-white/80 p-0 shadow-[0_10px_30px_rgba(15,23,42,0.05)] backdrop-blur-xl transition-all duration-300 open:shadow-lg dark:border-slate-700/60 dark:bg-slate-900/65"
+                  key={faq.question}
+                  className="group border-b border-line"
                 >
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5">
-                    <h3 className="font-semibold text-left text-base md:text-lg text-slate-900 dark:text-white">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 [&::-webkit-details-marker]:hidden">
+                    <h3 className="text-[17px] font-medium text-fg">
                       {faq.question}
                     </h3>
-                    <span className="text-slate-400 transition-transform duration-300 group-open:rotate-45 dark:text-slate-500">
-                      +
-                    </span>
+                    <Plus
+                      size={18}
+                      strokeWidth={1.5}
+                      className="shrink-0 text-fg-3 transition-transform group-open:rotate-45"
+                      aria-hidden="true"
+                    />
                   </summary>
 
-                  <div className="px-6 pb-6 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                  <div className="pb-6 pr-10 text-[15px] leading-relaxed text-fg-2">
                     {Array.isArray(faq.answer) ? (
-                      <ul className="list-disc list-inside space-y-2 ml-1">
-                        {faq.answer.map((item, i) => (
-                          <li key={i}>{item}</li>
+                      <ul className="list-disc space-y-1.5 pl-5 marker:text-fg-3">
+                        {faq.answer.map((item) => (
+                          <li key={item}>{item}</li>
                         ))}
                       </ul>
                     ) : (
@@ -201,13 +188,20 @@ export default function ContactPage() {
                 </details>
               ))}
             </div>
+          </div>
 
-            <div className="mt-12 relative z-10 max-w-4xl mx-auto pb-10">
+          {/* Contact form */}
+          <div className="mt-24 grid gap-10 lg:grid-cols-[4fr_8fr] lg:gap-16">
+            <SectionHeading
+              title="Contact us"
+              text="Have a question or idea? Send us a message."
+            />
+            <div className="rounded-2xl border border-line bg-card p-6 md:p-8">
               <ContactForm />
             </div>
           </div>
         </BackgroundContainer>
-      </section>
+      </main>
 
       <Footer />
     </>

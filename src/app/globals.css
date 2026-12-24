@@ -2,308 +2,115 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Ink neutral ramp. Values are "R G B" so Tailwind can apply opacity
+ * (see tailwind.config.js). Light is the default, `.dark` on <html> switches.
+ */
+:root {
+  color-scheme: light;
+  --deep: 236 239 244; /* #eceff4 */
+  --page: 245 247 250; /* #f5f7fa */
+  --card: 255 255 255; /* #ffffff */
+  --raised: 236 239 244; /* #eceff4 */
+  --fg: 17 24 39; /* #111827 */
+  --fg-2: 75 85 101; /* #4b5565 */
+  --fg-3: 107 116 135; /* #6b7487 */
+  --accent-ink: 29 78 216; /* #1d4ed8 */
+}
+
+.dark {
+  color-scheme: dark;
+  --deep: 7 8 13; /* #07080d */
+  --page: 11 13 20; /* #0b0d14 */
+  --card: 17 20 28; /* #11141c */
+  --raised: 26 30 40; /* #1a1e28 */
+  --fg: 238 240 245; /* #eef0f5 */
+  --fg-2: 163 169 184; /* #a3a9b8 */
+  --fg-3: 122 130 150; /* #7a8296 */
+  --accent-ink: 96 165 250; /* #60a5fa */
+}
+
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  background-color: #0F172A;
+  @apply bg-page text-fg antialiased;
 }
 
-@keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
+@layer components {
+  /* One text field style for every form on the site */
+  .field {
+    @apply block w-full h-11 rounded-lg border border-line bg-raised px-3.5 text-[15px] text-fg placeholder:text-fg-3 transition-colors focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25;
   }
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  textarea.field {
+    @apply h-auto min-h-24 py-3 leading-relaxed;
   }
-}
 
-.animate-fade-in-up {
-  animation: fade-in-up 0.6s ease-out both;
-}
-
-@keyframes float {
-  0% {
-    transform: translateY(0px);
+  select.field {
+    @apply appearance-none pr-10;
   }
-  50% {
-    transform: translateY(-30px);
+
+  .field[aria-invalid="true"] {
+    @apply border-red-500 focus:border-red-500 focus:ring-red-500/25;
   }
-  100% {
-    transform: translateY(0px);
+
+  .field-label {
+    @apply mb-2 block text-sm font-medium text-fg;
   }
-}
 
-.animate-float {
-  animation: float 6s ease-in-out infinite;
-}
-
-.event-showcase {
-  background-image: url("../../public/assets/contactBgImage.png");
-  background-size: contain;
-  background-position: left top;
-  background-repeat: no-repeat;
-}
-
-.input-style {
-  @apply w-full px-4 py-3 rounded-md bg-[#1E293B] text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500;
-}
-
-
-/* Navigation button hover effects */
-.team-nav-button {
-  background: linear-gradient(145deg, rgba(16, 25, 48, 0.9), rgba(30, 41, 68, 0.9));
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(100, 116, 139, 0.3);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.team-nav-button:hover {
-  background: linear-gradient(145deg, rgba(37, 99, 235, 0.4), rgba(59, 130, 246, 0.3));
-  border-color: rgba(59, 130, 246, 0.5);
-  box-shadow: 0 8px 25px rgba(37, 99, 235, 0.2);
-}
-
-.team-nav-button:active {
-  transform: scale(0.95);
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  .field-error {
+    @apply mt-1.5 text-[13px] text-red-600 dark:text-red-400;
   }
-  
-  /* Custom button sizes for navigation */
-  .w-13 {
-    width: 3.25rem;
+
+  /* Buttons: one height and radius per size, color steps on hover, tiny press */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-[background-color,border-color,color,transform] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-60;
   }
-  
-  .h-13 {
-    height: 3.25rem;
+
+  .btn-lg {
+    @apply h-12 px-5 text-[15px];
   }
-  
-  .w-15 {
-    width: 3.75rem;
+
+  .btn-md {
+    @apply h-11 px-5 text-[15px];
   }
-  
-  .h-15 {
-    height: 3.75rem;
+
+  .btn-sm {
+    @apply h-9 px-4 text-sm;
+  }
+
+  .btn-primary {
+    @apply bg-accent text-white hover:bg-accent-hover;
+  }
+
+  .btn-secondary {
+    @apply border border-line bg-raised text-fg hover:border-line-strong;
+  }
+
+  /* Small mono stamp for dates and board years, the site's signature detail */
+  .stamp {
+    @apply font-mono text-xs tabular-nums text-fg-3;
   }
 }
 
-.ant-card-actions>li {
-  border-right: none !important;
-}
-
-/* Mobile-specific optimizations for form inputs */
+/* Inputs at 16px on phones so iOS doesn't zoom on focus */
 @media (max-width: 640px) {
-  .input-style {
-    /* Prevent zoom on iOS when font-size is less than 16px */
-    font-size: 16px !important;
-    /* Better touch targets - minimum 44px recommended by Apple */
-    min-height: 48px;
-    /* Slightly larger padding for easier touch interaction */
-    @apply px-3 py-4;
-  }
-
-  /* Improved textarea for mobile */
-  textarea.input-style {
-    min-height: 100px;
-    /* Ensure resize handle is visible on mobile */
-    resize: vertical;
-  }
-
-  /* Better button interaction on mobile */
-  button {
-    /* Prevent button highlight on mobile tap */
-    -webkit-tap-highlight-color: transparent;
-    /* Ensure minimum touch target size */
-    min-height: 48px;
+  .field {
+    font-size: 16px;
   }
 }
 
-/* Focus states optimized for mobile */
-@media (max-width: 640px) {
-  .input-style:focus {
-    /* Larger focus ring for mobile */
-    @apply ring-4 ring-blue-400;
-    /* Prevent page zoom when focusing inputs */
-    transform: none;
-  }
-}
-
-/* Landscape orientation optimizations */
-@media (max-width: 896px) and (orientation: landscape) {
-  .input-style {
-    /* Smaller padding in landscape mode to save space */
-    @apply py-2;
-    min-height: 40px;
-  }
-}
-
-.input-style {
-  @apply w-full px-4 py-3 rounded-md bg-[#1E293B] text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500;
-}
-
-/* Mobile-specific optimizations for form inputs */
-@media (max-width: 640px) {
-  .input-style {
-    /* Prevent zoom on iOS when font-size is less than 16px */
-    font-size: 16px !important;
-    /* Better touch targets - minimum 44px recommended by Apple */
-    min-height: 48px;
-    /* Slightly larger padding for easier touch interaction */
-    @apply px-3 py-4;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 
-  /* Improved textarea for mobile */
-  textarea.input-style {
-    min-height: 100px;
-    /* Ensure resize handle is visible on mobile */
-    resize: vertical;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
-
-  /* Better button interaction on mobile */
-  button {
-    /* Prevent button highlight on mobile tap */
-    -webkit-tap-highlight-color: transparent;
-    /* Ensure minimum touch target size */
-    min-height: 48px;
-  }
-}
-
-/* Focus states optimized for mobile */
-@media (max-width: 640px) {
-  .input-style:focus {
-    /* Larger focus ring for mobile */
-    @apply ring-4 ring-blue-400;
-    /* Prevent page zoom when focusing inputs */
-    transform: none;
-  }
-}
-
-/* Landscape orientation optimizations */
-@media (max-width: 896px) and (orientation: landscape) {
-  .input-style {
-    /* Smaller padding in landscape mode to save space */
-    @apply py-2;
-    min-height: 40px;
-  }
-}
-
-:root {
-  color-scheme: dark;
-}
-
-html[data-theme="light"] {
-  color-scheme: light;
-}
-
-html[data-theme="dark"] {
-  color-scheme: dark;
-}
-
-/* Global light-mode overrides */
-html[data-theme="light"] body {
-  background-color: #f8fafc !important;
-  color: #0f172a !important;
-}
-
-html[data-theme="light"] header {
-  background-color: rgba(255, 255, 255, 0.95) !important;
-  backdrop-filter: blur(10px);
-}
-
-html[data-theme="light"] nav a {
-  color: #0f172a !important;
-}
-
-html[data-theme="light"] nav a:hover {
-  color: #2563eb !important;
-}
-
-html[data-theme="light"] .bg-gray-900 {
-  background-color: #ffffff !important;
-}
-
-html[data-theme="light"] .bg-gray-800 {
-  background-color: #e2e8f0 !important;
-}
-
-html[data-theme="light"] .border-gray-700 {
-  border-color: #cbd5e1 !important;
-}
-
-html[data-theme="light"] .input-style {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-  border: 1px solid #cbd5e1 !important;
-}
-
-html[data-theme="light"] .input-style::placeholder {
-  color: #64748b !important;
-}
-
-html[data-theme="light"] .team-nav-button {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(241, 245, 249, 0.95)) !important;
-  border: 1px solid rgba(148, 163, 184, 0.35) !important;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-}
-
-html[data-theme="light"] .team-nav-button:hover {
-  background: linear-gradient(145deg, rgba(37, 99, 235, 0.12), rgba(59, 130, 246, 0.12)) !important;
-  border-color: rgba(59, 130, 246, 0.35) !important;
-}
-
-html[data-theme="light"] .event-showcase {
-  background-color: #f8fafc;
-}
-
-html[data-theme="light"] .hero-section {
-  position: relative;
-  isolation: isolate;
-}
-
-html[data-theme="light"] .hero-section::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(255, 255, 255, 0.22);
-  z-index: 0;
-  pointer-events: none;
-}
-
-html[data-theme="light"] .hero-section > * {
-  position: relative;
-  z-index: 1;
-}
-
-html[data-theme="light"] .join-us-section {
-  background-color: #f8fafc !important;
-}
-
-html[data-theme="light"] .join-us-panel {
-  background-color: rgba(255, 255, 255, 0.95) !important;
-  border: 1px solid rgba(148, 163, 184, 0.25) !important;
-}
-
-/* Ensure form controls inside the join panel render correctly in light mode */
-html[data-theme="light"] .join-us-panel input,
-html[data-theme="light"] .join-us-panel textarea,
-html[data-theme="light"] .join-us-panel select {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-  border-color: #cbd5e1 !important;
-}
-
-html[data-theme="light"] .join-us-panel .input-style::placeholder {
-  color: #64748b !important;
-}
-
-html[data-theme="light"] .join-us-panel .text-white {
-  color: #0f172a !important;
 }
