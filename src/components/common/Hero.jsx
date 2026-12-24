@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import slidesData from "@/data/heroSlides.json";
 import { JOIN_FORM_URL } from "@/constants/generalConstants";
 
@@ -25,13 +26,20 @@ const Hero = ({
   const [currentSlide, setCurrentSlide] = useState(0);
   const slides = slidesData;
 
-  // Auto-advance the photo scene
+  const goToSlide = (index) =>
+    setCurrentSlide((index + slides.length) % slides.length);
+
+  // Auto-advance the photo scene; keyed on currentSlide so any manual
+  // navigation restarts the countdown instead of flipping right after a click.
   useEffect(() => {
-    const timer = setInterval(() => {
+    if (slides.length < 2) {
+      return undefined;
+    }
+    const timer = setTimeout(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
     }, 6000);
-    return () => clearInterval(timer);
-  }, [slides.length]);
+    return () => clearTimeout(timer);
+  }, [currentSlide, slides.length]);
 
   const formatIndex = (n) => String(n).padStart(2, "0");
 
@@ -123,6 +131,26 @@ const Hero = ({
         {/* Slide controls, aligned with the text column */}
         {slides.length > 1 && (
           <div className="mb-8 flex items-center gap-4 md:mb-10">
+            <div className="flex items-center gap-2">
+              {[
+                {
+                  label: "Previous photo",
+                  Icon: ChevronLeft,
+                  step: -1,
+                },
+                { label: "Next photo", Icon: ChevronRight, step: 1 },
+              ].map(({ label, Icon, step }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => goToSlide(currentSlide + step)}
+                  aria-label={label}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/80 backdrop-blur-sm transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                >
+                  <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
             <span className="font-mono text-xs tabular-nums text-white/60">
               {formatIndex(currentSlide + 1)} / {formatIndex(slides.length)}
             </span>
@@ -131,7 +159,7 @@ const Hero = ({
                 <button
                   key={slide.id}
                   type="button"
-                  onClick={() => setCurrentSlide(index)}
+                  onClick={() => goToSlide(index)}
                   aria-label={`Show photo ${index + 1}`}
                   aria-current={index === currentSlide}
                   className="group flex h-8 items-center px-1"
